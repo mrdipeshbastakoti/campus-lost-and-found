@@ -1,182 +1,146 @@
-# System design - Campus Lost-and-Found System
+# System design - Campus Lost and Found
 
-Status: Implementation-aligned design, reviewed on 29 November 2026 against main commit `dadce1516d9f7366011472740302c9339f737944`. Accounts, reports/search, and claims/returns are merged. Local acceptance results should be recorded separately from this design review.
+This document explains the design of the working project. It follows main commit `dadce1516d9f7366011472740302c9339f737944`. The diagrams show the main ideas; smaller implementation details are left in the source code.
 
-## 1. System scope and boundaries
+## 1. What the system does
 
-The system helps students report lost and found belongings, search public reports, submit private ownership evidence, and record recovery or return. A finder is the author of a found report; a claimant is another student claiming that item. Both use the same kind of registered account.
+Students can report a lost or found belonging, search reports, and claim a found item by sending private identifying details.
 
-| User role | Interaction with the system |
-|---|---|
-| Visitor | Browse and search public reports, view details and photos, register or log in |
-| Registered student | Post reports, view own reports, resolve own open lost reports |
-| Claimant | Submit evidence for another student's open found report and view own claims |
-| Finder | Review claims on own found reports, approve/reject pending claims, and confirm return |
+- A visitor can search and view public reports.
+- A signed-in student can create reports and manage their own reports.
+- A claimant is a student asking for an item posted by another student.
+- A finder is the student who posted a found item and reviews its claims.
 
-The application boundary includes the PHP pages, service classes, session checks, database access, and photo storage/serving. Users interact through a browser. The physical handover happens outside the software; the finder confirms it afterward. Ownership evidence is reviewed by the finder. The initial scope includes manual decisions and final approval. Chat, notifications, automated ownership matching, dispute handling, and reservation reopening remain future options.
+Finder and claimant are roles during an action. They use the same type of student account.
 
-## 2. Structural models
+The website stores reports, checks permissions, and records claim decisions. Students arrange the physical handover themselves. After the handover, the finder marks the item as returned. Chat, automatic matching, and notifications are possible future additions.
 
-### 2.1 Conceptual domain class diagram
+## 2. Class diagrams
 
-These conceptual classes correspond to the three database tables. Their fields describe stored records. The current PHP services return associative arrays or integer IDs for these records.
+### 2.1 Main information in the system
+
+This is a conceptual class diagram of the information stored in the three database tables. These are record concepts, not three PHP classes. Only some fields are shown.
 
 ```mermaid
 classDiagram
     direction TB
     class User {
-        -user_id : int
-        -name : string
-        -email : string
-        -password_hash : string
-        -created_at : datetime
+        user_id : int
+        name : string
+        email : string
     }
     class ItemReport {
-        -report_id : int
-        -user_id : int
-        -item_name : string
-        -description : string
-        -location : string
-        -event_date : date
-        -report_type : lost_or_found
-        -status : report_status
-        -photo_path : optional_string
-        -created_at : datetime
+        report_id : int
+        item_name : string
+        report_type : string
+        status : string
     }
     class Claim {
-        -claim_id : int
-        -report_id : int
-        -claimant_id : int
-        -identifying_detail : string
-        -status : claim_status
-        -created_at : datetime
+        claim_id : int
+        identifying_detail : string
+        status : string
     }
     User "1" -- "0..*" ItemReport : posts
     User "1" -- "0..*" Claim : submits
     ItemReport "1" -- "0..*" Claim : receives
 ```
 
-Each report has one author. Each claim has one claimant and one report. The `claimant_id` field references `users.user_id`. Claim submission rules restrict claims to open found reports owned by another user. The relationship multiplicities describe the stored relationships; authorization and status rules are enforced by the services.
+One user can post many reports and submit many claims. Each report belongs to one user. Each claim belongs to one report and one claimant. `1` means one; `0..*` means zero or many.
 
-### 2.2 Implemented PHP class diagram
+The database stores the links using `item_reports.user_id`, `claims.report_id`, and `claims.claimant_id`. The complete fields and relationships are in [database/schema.sql](../database/schema.sql).
 
-This diagram shows the actual application classes, their main attributes, and public operations. Constructors and private helper methods are omitted for readability. `+` means public, `-` means private, `$` marks a static member, and `?` means nullable.
+### 2.2 PHP classes in the code
+
+These are the actual PHP classes. The diagram lists selected public method names rather than full declarations. Parameters, return types, static notation, constructors, and private details are omitted. `+` means a public method. An arrow points to a class that another class uses.
 
 ```mermaid
 classDiagram
     direction TB
     class AuthService {
-        +register(name, email, password) int$
-        +login(email, password) bool$
-        +currentUserId() ?int$
-        +requireLogin() int$
-        +logout() void$
+        +register()
+        +login()
+        +logout()
     }
     class Session {
-        +start() void$
-        +csrfToken() string$
-        +validCsrf(token) bool$
+        +start()
+        +csrfToken()
+        +validCsrf()
     }
     class ReportService {
-        -database : PDO
-        -photos : ?PhotoStorage
-        +create(userId, data, photo) int
-        +findById(reportId) array
-        +listByUser(userId) array
-        +markResolved(reportId, actorId) void
+        +create()
+        +findById()
+        +markResolved()
     }
     class ReportSearch {
-        +search(keyword, type, status) array$
+        +search()
     }
     class ClaimService {
-        -pdo : PDO
-        +findFoundReport(reportId) array
-        +finderReport(reportId, actorId) array
-        +submit(reportId, claimantId, evidence) int
-        +listByClaimant(actorId) array
-        +listForReport(reportId, actorId) array
-        +listOwnFoundReports(actorId) array
-        +approve(claimId, actorId) void
-        +reject(claimId, actorId) void
-        +markReturned(reportId, actorId) void
+        +submit()
+        +approve()
+        +reject()
+        +markReturned()
     }
     class PhotoStorage {
-        -directory : string
-        +save(upload) ?string
-        +path(relative) string
-        +delete(relative) void
+        +save()
+        +path()
+        +delete()
     }
     class Database {
-        -connection : ?PDO$
-        +connect() PDO$
+        +connect()
     }
-    AuthService ..> Database : obtains connection
-    ReportService ..> Database : obtains connection
-    ReportSearch ..> Database : obtains connection
-    ClaimService ..> Database : obtains connection
-    ReportService --> PhotoStorage : manages photos
+    AuthService ..> Database : uses
+    ReportService ..> Database : uses
+    ReportSearch ..> Database : uses
+    ClaimService ..> Database : uses
+    ReportService --> PhotoStorage : uses
 ```
 
-`Session` is used by the shared bootstrap and page handlers. Those procedural files are shown in the development view below. `AuthService` reads and updates the active PHP session. `Database::connect()` supplies a shared PDO connection within a request. `ReportService` and `ClaimService` also accept an injected PDO connection through their constructors.
+`Session` is called by the shared setup code and PHP pages. Those files are outside this class diagram.
 
-| Class | Source file | Responsibility |
+| Class | What it does | Source |
 |---|---|---|
-| AuthService | [src/AuthService.php](../src/AuthService.php) | Registration, password verification, authenticated user ID, and logout |
-| Session | [src/Session.php](../src/Session.php) | Session initialization and CSRF token generation/verification |
-| ReportService | [src/ReportService.php](../src/ReportService.php) | Report creation, detail/author queries, and lost-report recovery |
-| ReportSearch | [src/ReportSearch.php](../src/ReportSearch.php) | Public item-name search and type/status filters |
-| ClaimService | [src/ClaimService.php](../src/ClaimService.php) | Private claim queries, submission, decisions, and returns |
-| PhotoStorage | [src/PhotoStorage.php](../src/PhotoStorage.php) | Upload validation, unique filenames, safe paths, and cleanup |
-| Database | [src/Database.php](../src/Database.php) | Configuration-based PDO connection |
+| AuthService | Registers users, checks login details, and signs users out | [AuthService.php](../src/AuthService.php) |
+| Session | Starts the session and checks form security tokens | [Session.php](../src/Session.php) |
+| ReportService | Creates reports, loads report details, and records recovery of lost items | [ReportService.php](../src/ReportService.php) |
+| ReportSearch | Searches item names and applies type/status filters | [ReportSearch.php](../src/ReportSearch.php) |
+| ClaimService | Saves claims, checks who can review them, and records decisions and returns | [ClaimService.php](../src/ClaimService.php) |
+| PhotoStorage | Checks uploaded images, saves them, and finds their file paths | [PhotoStorage.php](../src/PhotoStorage.php) |
+| Database | Provides the connection to MySQL/MariaDB | [Database.php](../src/Database.php) |
 
-`register()`, report `create()`, and claim `submit()` return integer IDs. Detail/list methods return arrays. `currentUserId()` returns null when signed out. Missing report lookups raise an explicit exception. Photo `save()` returns null when no photo was supplied. These return types connect the conceptual records to the current PHP implementation.
+## 3. Sequence diagrams
 
-## 3. Interaction models
+A sequence diagram shows the order of actions. Read from top to bottom. Solid arrows show requests or actions; dashed arrows show responses.
 
-The Database lifeline represents the MySQL/MariaDB server accessed through PDO. The PHP `Database` class supplies the connection used by the services.
+The following diagrams show successful actions. Login checks, database queries, and error handling are grouped into short steps. Here, Database means the MySQL/MariaDB server; the PHP `Database` class supplies its connection.
 
-### 3.1 Submit a private ownership claim
+### 3.1 A student submits a claim
 
-Precondition: the claimant is signed in and has opened a found report. The page obtains the acting user ID from the session. Shared bootstrap/authentication and the page's initial report lookup are condensed into the page-validation step.
+Example: a student recognises a found wallet and describes a private detail that was not included in the public report.
 
 ```mermaid
 sequenceDiagram
-    actor Student as Claimant
+    actor Student
     participant Page as claim.php
     participant Service as ClaimService
     participant DB as Database
-    Student->>Page: POST report ID, evidence, CSRF token
-    Page->>Page: Require login, look up report, check CSRF
-    Page->>Service: submit(reportId, sessionUserId, evidence)
-    Service->>Service: Validate actor and evidence length
-    Service->>DB: BEGIN and lock report FOR UPDATE
-    DB-->>Service: Current report and author
+    Student->>Page: Submit private identifying details
+    Page->>Page: Check login and form security token
+    Page->>Service: Call submit() with the signed-in user ID
+    Service->>Service: Check the identifying details
+    Service->>DB: Start transaction and lock the report
+    DB-->>Service: Current report details
     Service->>Service: Check open found report and different author
-    alt Report is eligible
-        Service->>DB: Check pending duplicate FOR UPDATE
-        DB-->>Service: Existing pending claim, if any
-        alt No pending duplicate
-            Service->>DB: INSERT claim with pending status
-            Service->>DB: COMMIT
-            Service-->>Page: New claim ID
-            Page-->>Student: 303 redirect to my-claims.php
-        else A pending claim already exists
-            Service->>DB: ROLLBACK
-            Service-->>Page: DomainException with 409
-            Page-->>Student: Display duplicate-claim error
-        end
-    else Ownership or state check fails
-        Service->>DB: ROLLBACK
-        Service-->>Page: DomainException with 403 or 409
-        Page-->>Student: Display error without saving a claim
-    end
+    Service->>DB: Check for a pending duplicate and save the new claim
+    DB-->>Service: Claim saved after commit
+    Service-->>Page: New claim ID
+    Page-->>Student: Redirect to My claims
 ```
 
-Evidence is trimmed and must contain 10-2,000 Unicode characters. Missing/invalid login or CSRF is handled before mutation. A missing report produces 404; validation errors produce 422. The transaction rolls back if a database operation fails. The successful redirect avoids reposting the form when the destination page is refreshed.
+The identifying detail must contain 10-2,000 characters. A student cannot claim their own report or submit another pending claim for the same item. Invalid input or a failed check produces an error instead of saving a claim. Only the claimant and the finder can view the private evidence through their respective pages.
 
-### 3.2 Finder reviews and approves a claim
+### 3.2 The finder approves a claim
 
-Precondition: at least one pending claim exists on the finder's open found report. The finder reviews the private evidence before approving. Repeated read-only ownership checks inside the page/service are condensed below.
+The finder first reads the private evidence on their review page. The diagram starts when they confirm approval.
 
 ```mermaid
 sequenceDiagram
@@ -184,196 +148,126 @@ sequenceDiagram
     participant Page as review-claims.php
     participant Service as ClaimService
     participant DB as Database
-    Finder->>Page: GET report ID
-    Page->>Page: Require login
-    Page->>Service: finderReport() and listForReport()
-    Service->>DB: Read report
-    DB-->>Service: Report and author
-    Service->>Service: Verify finder ownership
-    Service->>DB: Read this report's claims
-    DB-->>Service: Report and private claim details
-    Service-->>Page: Authorized report and claims
-    Page-->>Finder: Show escaped evidence and decision forms
-    Finder->>Page: POST approve, claim ID, confirmation, CSRF token
-    Page->>Page: Recheck finder, CSRF, report membership, confirmation
-    Page->>Service: approve(claimId, sessionUserId)
-    Service->>DB: Look up report ID before transaction
-    DB-->>Service: Report ID
-    Service->>DB: BEGIN and lock report, then claim FOR UPDATE
-    DB-->>Service: Current report and claim states
-    alt Finder authorized, report open, claim pending, different claimant
-        Service->>DB: Check existing approved claim FOR UPDATE
-        DB-->>Service: Existing approved claim, if any
-        alt No approved claim exists
-            Service->>DB: Approve chosen claim and close other pending claims
-            Service->>DB: Set report status to reserved
-            Service->>DB: COMMIT
-            Service-->>Page: Success
-            Page-->>Finder: 303 redirect to refreshed review page
-        else An approved claim already exists
-            Service->>DB: ROLLBACK
-            Service-->>Page: DomainException with 409
-            Page-->>Finder: Display existing-approval error
-        end
-    else Ownership or current-state check fails
-        Service->>DB: ROLLBACK
-        Service-->>Page: DomainException with 403 or 409
-        Page-->>Finder: Display error with no saved decision
-    end
+    Finder->>Page: Confirm approval of a claim
+    Page->>Page: Check login, permission, token, and confirmation
+    Page->>Service: Call approve() with the signed-in user ID
+    Service->>DB: Find report ID and lock report then claim
+    DB-->>Service: Current report and claim
+    Service->>Service: Check finder, open report, and pending claim
+    Service->>DB: Check for an existing approved claim
+    DB-->>Service: No approved claim exists
+    Service->>DB: Approve this claim, close other pending claims, reserve item
+    DB-->>Service: Changes saved after commit
+    Service-->>Page: Approval completed
+    Page-->>Finder: Redirect to the updated review page
 ```
 
-The approval method also prevents approval on the finder's own behalf and checks for an existing approved claim while the report is locked. Every claim mutation locks the report first. This coordinates competing approvals, duplicate submissions, and a submission arriving during approval. A missing claim/report produces 404. Unexpected transaction failures roll back and produce a generic error response through the page helper.
+Approval is allowed only for the finder of that report. It cannot approve a claim on the finder's own behalf. If a check fails, the decision is not saved.
 
-Approval reserves the item. After the physical handover, a separate confirmed POST calls `markReturned(reportId, actorId)`. That method checks finder ownership, a reserved found report, and exactly one approved claim before updating the report to returned. The approved claim remains recorded as history.
+The related database changes use a transaction: they are saved together or rolled back together. The report row is locked before the claim row. Other claim changes for that report must wait and then check its latest state. This prevents two approval requests from approving different claims.
 
-## 4. Architectural design
+After the real handover, the finder separately confirms return. `markReturned()` checks ownership, a reserved report, and exactly one approved claim before marking the report returned.
 
-### 4.1 Logical view
+## 4. Architecture
 
-The logical model contains users, item reports, and ownership claims. Accounts identify the acting student. Report services manage public reports and author-specific operations. Claim services control private evidence, decisions, and return status. Search exposes the public report fields. PhotoStorage handles image validation and storage. Session and Database provide shared infrastructure.
+### 4.1 Logical view - what the main parts do
 
-The finder and claimant are roles determined by the relationship between an account and a report/claim. The server checks these relationships for each protected action.
+The system has accounts, reports, search, claims, and photo storage. Accounts identify students. Reports describe belongings. Search helps students find reports. Claims handle ownership checks and returns. Photo storage handles uploaded images.
 
-### 4.2 Process view
+### 4.2 Process view - what happens during a request
 
-Apache runs PHP for each HTTP request. The shared bootstrap starts the session; protected pages obtain the signed-in user ID. Request handlers validate input, CSRF, and action-specific permissions, then call a service. A service uses PDO to query or update MySQL/MariaDB. The page returns HTML, a redirect after a successful POST, or an image response from `photo.php`.
+The browser sends a request to Apache. PHP checks the submitted data and calls the required service. The service reads or updates the database. PHP then sends a page, image, or redirect back to the browser.
 
-Multiple requests may reach the application concurrently. InnoDB transactions and a common report-row lock coordinate claim mutations. A conflicting request rechecks the latest state after obtaining that lock. Failed claim transactions roll back. Report insertion cleans up its newly saved photo if the database insert fails.
+A session keeps the user signed in between requests. Claim transactions keep related updates consistent when requests arrive together.
 
-Photo files persist outside the website directory. Database records persist in MySQL/MariaDB. Sessions carry the authenticated user ID and CSRF token between requests. Each development PC has its own database and photo folder.
+### 4.3 Development view - how the files are organised
 
-### 4.3 Development view
-
-| Module/path | Contents and responsibility |
+| Location | Purpose |
 |---|---|
-| Root PHP pages | HTML presentation and request handling: accounts, reporting, search, claims, and returns |
-| `src/` | Application services, database connection, session support, and photo storage |
-| `includes/bootstrap.php` | Shared session startup and input/output helpers |
-| `includes/reports-bootstrap.php` | Report service loading, ID validation, and safe page errors |
-| `includes/claims-bootstrap.php` | Required login, claim service loading, ID validation, and safe page errors |
-| `includes/header.php`, `includes/footer.php`, `includes/claims-nav.php` | Shared layout and navigation |
-| `assets/css/`, `assets/js/` | Styling and optional photo-preview behavior |
-| `config/config.example.php` | Shareable configuration structure; each PC creates its own ignored `config.php` |
-| `database/schema.sql` | Initial schema, relationships, and constraints |
-| `scripts/` | Storage setup and CLI/browser verification commands |
-| `docs/` | Requirements, design, module guidance, and acceptance checks |
+| Root PHP pages | Show forms/results and handle requests |
+| `src/` | Contains the PHP classes in the diagram |
+| `includes/` | Contains shared setup, helpers, header, footer, and navigation |
+| `assets/` | Contains CSS and JavaScript |
+| `config/` | Contains the example configuration and each PC's private settings |
+| `database/` | Contains the initial database schema |
+| `scripts/` | Contains setup and checking scripts |
+| `docs/` | Contains requirements, design, and module instructions |
 
-GitHub tracks the source and documentation. Feature branches and pull requests allow separate changes to be reviewed before merging into main. Private configuration and real uploads remain local.
+Team members use branches and pull requests on GitHub. Changes are reviewed before merging into main.
 
-### 4.4 Physical view
+### 4.4 Physical view - where the system runs
 
-The current deployment is a local XAMPP installation. The browser and server can run on the same development PC. The source is served by Apache from the project directory; PHP connects to the local database using the configured host and port.
+The current project runs locally using XAMPP. The browser, Apache/PHP, and database can all run on the same PC.
 
-| Component | Local location | Role |
-|---|---|---|
-| Browser | Developer/student PC | Requests pages and images, displays forms, sends HTTP requests |
-| Apache and PHP | XAMPP; project at `C:/xampp/htdocs/campus-lost-and-found` | Executes handlers and services, manages sessions, serves responses |
-| MySQL/MariaDB | XAMPP database service | Stores users, reports, and claims using InnoDB |
-| Photo storage | Configured external folder, e.g. `C:/xampp/campus-lost-found-storage/items` | Stores validated images outside `htdocs` |
-| Local configuration | `config/config.php` on each PC | Supplies database settings and the storage root |
-
-GitHub is the source-control service used during development. It is outside the application's runtime path. A future hosted deployment would need its own environment configuration, HTTPS, permissions, backup arrangements, and deployment validation.
-
-### 4.5 Architectural patterns and their purpose
-
-The system uses a layered structure within a client-server application. The browser is the client. Apache/PHP and MySQL/MariaDB provide the application and persistence services. PHP pages combine presentation and request handling; service classes contain application rules, while Database and PhotoStorage handle their respective resources.
-
-| Quality need | Supporting design decision |
+| Part | Location |
 |---|---|
-| Maintainability | Shared bootstrap/layout, focused service classes, and a separate search service reduce repeated logic |
-| Privacy and authorization | Session-derived actors, finder/author checks, protected claim queries, and escaped output |
-| Data consistency | Prepared statements, InnoDB foreign keys, transactional decisions, and common report-row locking |
-| Upload safety | Actual type/size checks, generated filenames, external storage, and controlled image serving |
-| Team setup and repeatability | Configuration example, initial schema, storage setup command, and verification scripts |
+| Browser | The student's PC |
+| Apache/PHP website | `C:/xampp/htdocs/campus-lost-and-found` |
+| MySQL/MariaDB | XAMPP database service |
+| Photos | An external folder, for example `C:/xampp/campus-lost-found-storage/items` |
+| Local settings | `config/config.php` on each PC |
 
-## 5. Database structure
+GitHub stores the project source. XAMPP runs the PHP website. Each team member sets up their own database, configuration, and photo folder.
 
-The schema uses InnoDB and `utf8mb4`. Primary keys are unsigned auto-increment integers. Fields are required except `photo_path`. Each `created_at` defaults to the current timestamp. Foreign keys restrict updates/deletion of referenced records.
+### 4.5 Why this structure was used
 
-### users
+The project uses a client-server structure: the browser requests work from the PHP server. The code also separates page handling, application rules, and storage responsibilities.
 
-| Field | Type | Constraint |
-|---|---|---|
-| user_id | INT UNSIGNED | Primary key, auto-increment |
-| name | VARCHAR(100) | Required |
-| email | VARCHAR(255) | Required, unique |
-| password_hash | VARCHAR(255) | Required |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
+PHP pages show forms and handle requests. Service classes apply rules. Database and PhotoStorage handle stored data and images. This makes a change easier to locate and reduces repeated code.
 
-### item_reports
+## 5. Database and status rules
 
-| Field | Type | Constraint |
-|---|---|---|
-| report_id | INT UNSIGNED | Primary key, auto-increment |
-| user_id | INT UNSIGNED | Foreign key to users.user_id |
-| item_name | VARCHAR(150) | Required |
-| description | TEXT | Required |
-| location | VARCHAR(200) | Required |
-| event_date | DATE | Required |
-| report_type | ENUM('lost','found') | Required |
-| status | ENUM('open','reserved','returned','resolved') | Default 'open' |
-| photo_path | VARCHAR(255) | Nullable |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
-
-### claims
-
-| Field | Type | Constraint |
-|---|---|---|
-| claim_id | INT UNSIGNED | Primary key, auto-increment |
-| report_id | INT UNSIGNED | Foreign key to item_reports.report_id |
-| claimant_id | INT UNSIGNED | Foreign key to users.user_id |
-| identifying_detail | TEXT | Required; private to claimant and finder |
-| status | ENUM('pending','approved','rejected','closed') | Default 'pending' |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
-
-Application checks enforce permissions and allowed transitions. New reports start open; new claims start pending. Email uniqueness and referential integrity are also enforced by the database.
-
-## 6. State transitions and permissions
-
-| Record | Current state | Action | Next state | Required actor/rule |
-|---|---|---|---|---|
-| Lost report | open | Confirm recovery | resolved | Report author |
-| Found report | open | Approve a pending claim | reserved | Finder; ownership evidence confirmed |
-| Found report | reserved | Confirm handover | returned | Finder; exactly one approved claim |
-| Claim | pending | Approve | approved | Finder; report remains eligible at transaction time |
-| Claim | pending | Reject | rejected | Finder; report is an open found report |
-| Competing claims | pending | Another claim is approved | closed | Same approval transaction |
-
-A rejected claimant may submit a new claim while the report remains open; the original rejection stays recorded. Approved, rejected, and closed claims retain their decisions. The initial scope provides final approval and completed report states. GET requests display data; state-changing handlers require POST and a valid CSRF token.
-
-## 7. Photos and local storage
-
-Each report allows one optional JPG or PNG up to 5 MB (5,242,880 bytes). `ReportService::create()` validates the report fields before saving a photo. `PhotoStorage::save()` checks the PHP upload result, actual byte size, MIME type, and image information, then assigns a random filename. Validation is part of `save()`.
-
-The configured storage root contains an `items` folder outside `htdocs`. The database stores a relative path such as `items/0123456789abcdef0123456789abcdef.png`. `photo.php` takes a report ID, looks up its saved path, verifies that the path stays inside the configured image folder, and serves supported image content with a fixed image MIME type and `nosniff` header. Public details/search show a placeholder when no photo is attached.
-
-If inserting a report fails after saving a new image, the service attempts to delete that new image and logs cleanup failures. Existing photos are preserved. The [storage setup command](../scripts/setup-storage.php) creates the configured folder and verifies CLI write/remove access. The [browser setup check](../scripts/checklocal.php) checks Apache's access separately.
-
-Photos and report descriptions are public. Students should keep one identifying detail out of public text/images so an owner can provide it privately. Passwords, local configuration, and real uploads are excluded from public responses or source control as appropriate.
-
-## 8. Screens and routes
-
-| Screen/route | Main actions |
+| Table | Main information |
 |---|---|
-| `index.php` | Introduction and workflow explanation |
-| `register.php`, `login.php`, `logout.php` | Account registration, login, and POST logout |
-| `search.php` | Public search/filtering, thumbnails, and detail links |
-| `report.php` | Signed-in lost/found report form with optional photo preview |
-| `item.php?report_id=ID` | Public details/photo, eligible claim link, or finder review link |
-| `my-reports.php` | Own reports, lost recovery action, and found-report review links |
-| `claim.php?report_id=ID` | Private ownership-evidence form |
-| `my-claims.php` | Own evidence, claim decisions, and report handover status |
-| `manage-found.php` | Own found reports and pending claim counts |
-| `review-claims.php?report_id=ID` | Finder-only evidence review, approval/rejection, and return confirmation |
-| `photo.php?report_id=ID` | Public controlled image response |
+| `users` | Student name, unique email, and password hash |
+| `item_reports` | Author, item name, description, location, date, lost/found type, status, and optional photo path |
+| `claims` | Report, claimant, private identifying detail, and claim status |
 
-## 9. Verification and report handoff
+Foreign keys link reports and claims to their users and link each claim to its report. The database uses InnoDB, which supports these relationships and transactions.
 
-This document was checked against the class declarations, request handlers, and schema at the source revision above. Diagram review confirms the implemented return types, separate search class, session helpers, and transaction ordering. It does not replace application acceptance testing.
+| Record | Action | Status change |
+|---|---|---|
+| Lost report | Its author confirms recovery | open to resolved |
+| Found report | Its finder approves a claim | open to reserved |
+| Found report | Its finder confirms handover | reserved to returned |
+| Claim | Finder approves or rejects it | pending to approved or rejected |
+| Other pending claims for the same report | One claim is approved | pending to closed |
 
-- [Requirements and acceptance criteria](requirements.md) define the intended behavior.
-- [Accounts](accounts.md), [reports/photos](reports.md), and [claims/returns](claims.md) contain module guidance and local acceptance checklists.
-- [Report/search integration checks](report-search-checks.md) explain the rollback-safe CLI test; [scripts/check-search.php](../scripts/check-search.php) checks search behavior.
-- [Setup instructions](setup.md) cover configuration, storage, and environment verification.
+A new report starts open. A new claim starts pending. A rejected student may submit a new claim while the report remains open. Earlier decisions stay recorded.
 
-For the final course report, use Sections 1-3 of this document for system boundaries, structural models, and interactions. Section 4 supplies the four architectural views and pattern justification. Keep actual test results, environment versions, team review evidence, and remaining limitations in the testing section of the report.
+## 6. Photos and access checks
+
+- A report can have one optional JPG or PNG up to 5 MB.
+- PHP checks the actual image type and size, then generates a random filename.
+- Images are stored outside `htdocs`. The database stores their relative paths.
+- `photo.php` loads the image belonging to a report and checks its saved path.
+- If saving a report fails after uploading its image, the service attempts to remove that new image and logs any cleanup failure.
+- Public reports and photos can be viewed without signing in. Private claim details require the correct signed-in user.
+- State-changing forms use POST and a CSRF token. This token helps reject form submissions that did not come from the user's session.
+
+Students should leave one identifying detail out of the public report so an owner can describe it privately.
+
+## 7. Explaining the design
+
+A short explanation of the project:
+
+> Our website helps students report and search for lost belongings. We store users, item reports, and claims. A student can claim a found item by giving private identifying details. The finder reviews the claim and records the return after handing over the item. PHP classes separate account, report, search, claim, and photo work. The website runs locally on XAMPP with a MySQL/MariaDB database.
+
+To explain a diagram, start with what it represents. For the first class diagram, explain users, reports, claims, and the one-to-many relationships. For the PHP class diagram, explain each class's job. For a sequence diagram, follow the arrows from top to bottom using the wallet example.
+
+The diagrams use Mermaid text inside this Markdown file. GitHub turns that text into boxes and arrows. To edit them, open the file's source, change a label or relationship inside a `mermaid` block, and check the preview.
+
+For example, this line means one user can post zero or many reports:
+
+```text
+User "1" -- "0..*" ItemReport : posts
+```
+
+## 8. Related documents and checks
+
+- [Requirements](requirements.md) describe the required features.
+- [Setup](setup.md) explains the local configuration and storage.
+- [Accounts](accounts.md), [reports/photos](reports.md), and [claims/returns](claims.md) explain the modules and their acceptance checks.
+- [Report/search checks](report-search-checks.md) explain the integration checking script.
+
+This design describes the source code. Actual test results and local environment details should be recorded separately. Reviewing a diagram does not prove that the application passed its tests.
