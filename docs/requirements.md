@@ -15,7 +15,20 @@ Campus students need a shared place to report lost and found belongings and arra
 
 Finder and claimant are roles of the same user account.
 
-## 3. Functional requirements
+## 3. User stories
+
+| Story | Student need | Related requirements |
+|---|---|---|
+| US-01 | As a student, I want to register and sign in so I can manage my reports and claims. | FR-01 |
+| US-02 | As a student, I want to report a lost or found item with its place and date so others can recognise it. | FR-02 |
+| US-03 | As a visitor, I want to search item names and open details so I can look for my belongings. | FR-03, FR-04 |
+| US-04 | As an owner, I want to send identifying details privately so I can support my claim without publishing them. | FR-05, FR-06 |
+| US-05 | As a finder, I want to review and decide claims on my own reports so I can arrange a return. | FR-07 |
+| US-06 | As a finder, I want to confirm the handover so the item is shown as returned. | FR-08 |
+| US-07 | As a lost-report author, I want to mark my item recovered so its status stays accurate. | FR-09 |
+| US-08 | As a student, I want to attach and view a photo so reports are easier to recognise. | FR-10, FR-11 |
+
+## 4. Functional requirements
 
 | ID | Requirement | Acceptance check |
 |---|---|---|
@@ -31,7 +44,7 @@ Finder and claimant are roles of the same user account.
 | FR-10 | A student may attach one optional JPG or PNG photo when creating a lost/found report. Maximum size is 5 MB. | A valid image is accepted. Posting without a photo also succeeds. |
 | FR-11 | Reports display a thumbnail in the list and a larger image on the details page. | The correct image appears on both pages. Reports without images show a placeholder. |
 
-## 4. Non-functional requirements
+## 5. Non-functional requirements
 
 | ID | Requirement | Verification |
 |---|---|---|
@@ -44,9 +57,9 @@ Finder and claimant are roles of the same user account.
 | NFR-07 | The server validates the uploaded image's actual type and size and assigns a unique filename. | An oversized file or a non-image renamed .jpg is rejected. |
 | NFR-08 | Failed submissions leave no incomplete report or leftover uploaded file. | Invalid input or a database failure produces a clear error and cleans up any newly saved image. |
 
-These are planned checks. Actual results will be recorded after implementation.
+The acceptance checks above define the expected behavior. Current automated results and the team's Windows XAMPP confirmation are recorded in [testing.md](testing.md).
 
-## 5. Report and claim rules
+## 6. Report and claim rules
 
 - Lost reports move from Open to Resolved.
 - Found reports move from Open to Reserved when a claim is approved, then to Returned after handover.
@@ -56,7 +69,7 @@ These are planned checks. Actual results will be recorded after implementation.
 - The finder reviews evidence manually. The software records the decision.
 - For the initial scope, approval is final. Reopening reservations and handling disputes are future improvements.
 
-## 6. Increment plan
+## 7. Increment plan
 
 1. Accounts. Build registration, sign-in, and sign-out (FR-01).
 2. Reports with photos. Build posting, browsing, searching, and image display (FR-02, FR-03, FR-04, FR-10, FR-11).
@@ -64,11 +77,11 @@ These are planned checks. Actual results will be recorded after implementation.
 
 Every increment includes relevant validation and testing. Privacy and authorization must be implemented before real claims are used.
 
-## 7. Scope and pending decisions
+## 8. Scope and evidence
 
-The proposed first release includes manual claims and returns. One optional photo per report is included. Chat, automated matching, notifications, and an administrator dashboard are future options.
+The first release includes manual claims and returns. One optional photo per report is included. Chat, automated matching, notifications, and an administrator dashboard are future options.
 
 - Team requirements review confirmed by Dipesh.
-- Ask classmates how they report and recover lost items. Record actual feedback and resulting changes.
+- Formal classmate interview notes were not recorded. Future feedback should be saved with the resulting requirement changes.
 - Database choice: MySQL. Local PHP environment: XAMPP. Verify the installed database server during setup because XAMPP distributions may bundle MariaDB.
-- Ask the professor whether additional UML diagrams or a report template are required.
+- The final report follows the supplied Software Engineering Project Documentation template, including class and sequence diagrams and all four architectural views.
