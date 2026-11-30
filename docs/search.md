@@ -1,10 +1,10 @@
-# Search and filters — first part
+# Search and filters
 
 Owner: Dipesh. Branch: feature/search-and-filters.
 
-This commit adds the database part of search (FR-04) and report-type/status filters. It uses the existing schema and Database::connect(), without depending on the accounts branch. The homepage is unchanged. search.php provides a public browser search form and escaped report results.
+`ReportSearch` implements item-name search (FR-04) and report-type/status filters. It uses the existing schema and `Database::connect()`. The public `search.php` page displays the form, thumbnails, and links to item details. It uses the shared `escape()` helper for user text.
 
-## API
+## Using the search class
 
 ```php
 require_once __DIR__ . '/src/ReportSearch.php';
@@ -17,9 +17,9 @@ The name search is a literal substring search: % and _ have no wildcard meaning.
 
 Only report_id, item_name, location, event_date, report_type, status, photo_path, and created_at are returned. The query does not join users or claims. User values are bound through PDO prepared statements.
 
-ReportSearch owns search queries. When the browse page is built, it will use this class. ReportService can delegate its planned search method to ReportSearch so the design stays consistent. Report creation, photos, and details remain Shiva's responsibilities. Rendering code must escape report text and handle invalid input and database errors.
+`ReportSearch` owns search queries. `ReportService` handles report creation, details, and recovery. Dipesh handled search and integration; Surya handled reports and photos; Shiva handled claims and returns. The search page displays validation errors and a general message when the database is unavailable.
 
-The first version returns all matching rows for a small course-project database. Pagination can be added when building the browse page if needed.
+The first version returns all matching rows for a small course-project database. Pagination is a future improvement if the number of reports grows.
 
 ## Run the checks
 
@@ -35,8 +35,8 @@ The script creates a temporary test account and five reports inside an InnoDB tr
 
 Both PHP files passed linting. All 21 search checks passed on PHP 8.4.27 and MariaDB 11.8.9 with the repository schema and connection class. Checks covered empty searches, combined filters, status/type choices, substring matching, literal symbols, query-injection text, public fields, sorting, rejected inputs, and fixture cleanup.
 
-Local XAMPP check: not run yet. Dipesh should record the actual result after running the command. The search page also passed PHP linting and HTTP checks for successful loading, empty results, invalid filters, malformed query values, and escaped form text in the Linux test environment. Visual and Windows XAMPP verification remain pending.
+The search page also passed PHP linting and HTTP checks for successful loading, empty results, invalid filters, malformed query values, and escaped form text in the Linux test environment. See [testing.md](testing.md) for the latest automated checks and the team's Windows XAMPP confirmation.
 
 ## Open in the browser
 
-Start Apache and MySQL in XAMPP and open http://localhost/campus-lost-and-found/search.php after updating your local feature/search-and-filters branch. Search is read-only and does not require login. If no reports have been posted, the empty-results message is expected. The CLI check uses temporary records and rolls them back, so it will not populate the browser list. Photo display and item-detail links will be connected with the reports feature.
+Update your local `main` branch, start Apache and MySQL in XAMPP, and open http://localhost/campus-lost-and-found/search.php. Search is read-only and does not require login. If no reports have been posted, the empty-results message is expected. The CLI check uses temporary records and rolls them back, so it will not populate the browser list. Post a report through the website to check its thumbnail and detail link.
