@@ -13,10 +13,10 @@ ini_set('display_errors', '0');
 require_once __DIR__ . '/../src/Database.php';
 
 try {
-    echo "PASS: Apache is running PHP in your browser.\n";
+    echo "PASS: PHP is running in your browser.\n";
     echo 'PHP version: ' . PHP_VERSION . "\n";
-echo 'Photo upload limit: ' . ini_get('upload_max_filesize') . "\n";
-echo 'POST request limit: ' . ini_get('post_max_size') . "\n";
+    echo 'Photo upload limit: ' . ini_get('upload_max_filesize') . "\n";
+    echo 'POST request limit: ' . ini_get('post_max_size') . "\n";
     $pdo = Database::connect();
     foreach (['users', 'item_reports', 'claims'] as $table) {
         $pdo->query('SELECT 1 FROM ' . $table . ' LIMIT 1');
@@ -36,7 +36,7 @@ echo 'POST request limit: ' . ini_get('post_max_size') . "\n";
         throw new RuntimeException('Apache cannot remove its temporary storage check file.');
     }
     echo "PASS: Apache can write and remove files in photo storage.\n";
-    echo "\nFoundation checks passed. Actual photo uploads will be tested with the report feature.\n";
+    echo "\nSetup checks passed. Test JPG and PNG uploads using Report an item.\n";
 } catch (Throwable $error) {
     http_response_code(500);
     echo 'FAIL: ' . $error->getMessage() . "\n";
