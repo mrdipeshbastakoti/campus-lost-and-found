@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/src/ReportSearch.php';
-
-function searchEscape(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
 
 $keyword = '';
 $type = '';
@@ -41,7 +37,7 @@ require __DIR__ . '/includes/header.php';
 </section>
 <form action="search.php" method="get">
     <label class="form-field">Item name
-        <input type="search" name="q" maxlength="150" value="<?= searchEscape($keyword) ?>" placeholder="For example, wallet">
+        <input type="search" name="q" maxlength="150" value="<?= escape($keyword) ?>" placeholder="For example, wallet">
     </label>
     <label class="form-field">Report type
         <select name="type">
@@ -63,7 +59,7 @@ require __DIR__ . '/includes/header.php';
 <section class="reminder" aria-labelledby="results-heading">
     <h2 id="results-heading">Results</h2>
     <?php if ($error !== ''): ?>
-        <p role="alert"><?= searchEscape($error) ?></p>
+        <p role="alert"><?= escape($error) ?></p>
     <?php elseif ($reports === []): ?>
         <p>No matching reports. Try another search or clear the filters.</p>
         <p>If no reports have been posted yet, this list will be empty.</p>
@@ -73,13 +69,13 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($reports as $report): ?>
                 <li>
                     <?php if ($report['photo_path'] !== null): ?>
-                        <img class="report-thumbnail" src="photo.php?report_id=<?= (int) $report['report_id'] ?>" alt="Photo of <?= searchEscape($report['item_name']) ?>" loading="lazy">
+                        <img class="report-thumbnail" src="photo.php?report_id=<?= (int) $report['report_id'] ?>" alt="Photo of <?= escape($report['item_name']) ?>" loading="lazy">
                     <?php else: ?>
                         <span class="photo-placeholder">No photo</span>
                     <?php endif; ?>
-                    <h2><a href="item.php?report_id=<?= (int) $report['report_id'] ?>"><?= searchEscape($report['item_name']) ?></a></h2>
-                    <p><?= searchEscape(ucfirst($report['report_type'])) ?> · <?= searchEscape(ucfirst($report['status'])) ?></p>
-                    <p><?= searchEscape($report['location']) ?> · <?= searchEscape($report['event_date']) ?></p>
+                    <h2><a href="item.php?report_id=<?= (int) $report['report_id'] ?>"><?= escape($report['item_name']) ?></a></h2>
+                    <p><?= escape(ucfirst($report['report_type'])) ?> · <?= escape(ucfirst($report['status'])) ?></p>
+                    <p><?= escape($report['location']) ?> · <?= escape($report['event_date']) ?></p>
                 </li>
             <?php endforeach; ?>
         </ul>
