@@ -1,6 +1,6 @@
 # System design - Campus Lost and Found
 
-This document explains the design of the working project. It follows main commit `dadce1516d9f7366011472740302c9339f737944`. The diagrams show the main ideas; smaller implementation details are left in the source code.
+This document explains the completed accounts, reports, search, and claims features. The diagrams show the main ideas; smaller implementation details are left in the source code. The tested code revision and results are recorded in [testing.md](testing.md).
 
 ## 1. What the system does
 
