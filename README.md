@@ -60,6 +60,15 @@ Each increment adds working functionality and includes relevant review and testi
 - [Reports, photos, and local acceptance checks](docs/reports.md)
 - [Claims, decisions, and returns](docs/claims.md)
 - [Report and search integration checks](docs/report-search-checks.md)
+- [Current test results and repeatable checks](docs/testing.md)
+- [Reused software and licenses](docs/reuse-and-licenses.md)
+- [Maintenance and three-year handoff plan](docs/maintenance.md)
+
+## Course submission
+
+The [final report](docs/final-report.md) follows the professor's eight required sections. Printable and editable copies are in [submission/](submission/). The [submission guide](docs/submission.md) explains the package contents and the remaining cover details to confirm.
+
+The first three increments are implemented. The team has confirmed the full workflow on Windows XAMPP. The final review also records repeatable service, HTTP, and competing-request checks. These results describe the tested cases, not every possible input or deployment.
 
 ## Team members
 
