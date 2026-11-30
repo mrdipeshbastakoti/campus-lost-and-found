@@ -1,162 +1,273 @@
-# System design — Campus Lost-and-Found System
+# System design - Campus Lost and Found
 
-Status: Approved design draft. Implementation and testing are pending.
+This document explains the completed accounts, reports, search, and claims features. The diagrams show the main ideas; smaller implementation details are left in the source code. The tested code revision and results are recorded in [testing.md](testing.md).
 
-## Architecture
-The presentation layer contains HTML/CSS pages and PHP request handlers. The application layer handles validation, sessions, permissions, and report/claim rules through the services below. Database access uses a shared PDO connection and prepared queries. Services coordinate queries and transactions for this small project.
+## 1. What the system does
 
-## UML class diagram
-Private attributes use minus signs. Public methods use plus signs. Finder and claimant are roles of User.
+Students can report a lost or found belonging, search reports, and claim a found item by sending private identifying details.
+
+- A visitor can search and view public reports.
+- A signed-in student can create reports and manage their own reports.
+- A claimant is a student asking for an item posted by another student.
+- A finder is the student who posted a found item and reviews its claims.
+
+Finder and claimant are roles during an action. They use the same type of student account.
+
+The website stores reports, checks permissions, and records claim decisions. Students arrange the physical handover themselves. After the handover, the finder marks the item as returned. Chat, automatic matching, and notifications are possible future additions.
+
+## 2. Class diagrams
+
+### 2.1 Main information in the system
+
+This is a conceptual class diagram of the information stored in the three database tables. These are record concepts, not three PHP classes. Only some fields are shown.
 
 ```mermaid
 classDiagram
     direction TB
     class User {
-        -int userId
-        -string name
-        -string email
-        -string passwordHash
-        -datetime createdAt
+        user_id : int
+        name : string
+        email : string
     }
     class ItemReport {
-        -int reportId
-        -int userId
-        -string itemName
-        -string description
-        -string location
-        -date eventDate
-        -string reportType
-        -string status
-        -string photoPath
-        -datetime createdAt
-        +canReceiveClaim() bool
+        report_id : int
+        item_name : string
+        report_type : string
+        status : string
     }
     class Claim {
-        -int claimId
-        -int reportId
-        -int claimantId
-        -string identifyingDetail
-        -string status
-        -datetime createdAt
-    }
-    class Database {
-        +connect() PDO
-    }
-    class AuthService {
-        +register(name, email, password) User
-        +login(email, password) bool
-        +logout() void
-        +currentUserId() int
-    }
-    class ReportService {
-        +create(userId, data, photo) ItemReport
-        +search(keyword) ItemReport[]
-        +findById(reportId) ItemReport
-        +listByUser(userId) ItemReport[]
-        +markResolved(reportId, actorId) void
-    }
-    class ClaimService {
-        +submit(reportId, claimantId, evidence) Claim
-        +listForReport(reportId, actorId) Claim[]
-        +listByClaimant(actorId) Claim[]
-        +approve(claimId, actorId) void
-        +reject(claimId, actorId) void
-        +markReturned(reportId, actorId) void
-    }
-    class PhotoStorage {
-        +validate(upload) bool
-        +save(upload) string
-        +delete(photoPath) void
+        claim_id : int
+        identifying_detail : string
+        status : string
     }
     User "1" -- "0..*" ItemReport : posts
     User "1" -- "0..*" Claim : submits
     ItemReport "1" -- "0..*" Claim : receives
-    AuthService ..> User : manages accounts
-    ReportService ..> ItemReport : manages reports
-    ClaimService ..> Claim : manages claims
-    ClaimService ..> ItemReport : updates status
-    ReportService ..> PhotoStorage : saves photos
-    AuthService ..> Database : uses
-    ReportService ..> Database : uses
-    ClaimService ..> Database : uses
 ```
 
-photoPath is optional. The implementation must handle a signed-out currentUserId and a missing findById result, using nullable results or explicit errors as appropriate. Actor IDs must come from the authenticated server session. The services check ownership before protected operations.
+One user can post many reports and submit many claims. Each report belongs to one user. Each claim belongs to one report and one claimant. `1` means one; `0..*` means zero or many.
 
-ClaimService owns approval because it changes both a claim and its report. PhotoStorage validates and saves image files. Database supplies the shared PHP-to-MySQL connection.
+The database stores the links using `item_reports.user_id`, `claims.report_id`, and `claims.claimant_id`. The complete fields and relationships are in [database/schema.sql](../database/schema.sql).
 
-## MySQL fields
-All fields are required except photo_path. Primary keys auto-increment. created_at defaults to CURRENT_TIMESTAMP.
+### 2.2 PHP classes in the code
 
-### users
-| Field | Type | Constraint |
+These are the actual PHP classes. The diagram lists selected public method names rather than full declarations. Parameters, return types, static notation, constructors, and private details are omitted. `+` means a public method. An arrow points to a class that another class uses.
+
+```mermaid
+classDiagram
+    direction TB
+    class AuthService {
+        +register()
+        +login()
+        +logout()
+    }
+    class Session {
+        +start()
+        +csrfToken()
+        +validCsrf()
+    }
+    class ReportService {
+        +create()
+        +findById()
+        +markResolved()
+    }
+    class ReportSearch {
+        +search()
+    }
+    class ClaimService {
+        +submit()
+        +approve()
+        +reject()
+        +markReturned()
+    }
+    class PhotoStorage {
+        +save()
+        +path()
+        +delete()
+    }
+    class Database {
+        +connect()
+    }
+    AuthService ..> Database : uses
+    ReportService ..> Database : uses
+    ReportSearch ..> Database : uses
+    ClaimService ..> Database : uses
+    ReportService --> PhotoStorage : uses
+```
+
+`Session` is called by the shared setup code and PHP pages. Those files are outside this class diagram.
+
+| Class | What it does | Source |
 |---|---|---|
-| user_id | INT UNSIGNED | Primary key, auto-increment |
-| name | VARCHAR(100) | Required |
-| email | VARCHAR(255) | Required, unique |
-| password_hash | VARCHAR(255) | Required |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
+| AuthService | Registers users, checks login details, and signs users out | [AuthService.php](../src/AuthService.php) |
+| Session | Starts the session and checks form security tokens | [Session.php](../src/Session.php) |
+| ReportService | Creates reports, loads report details, and records recovery of lost items | [ReportService.php](../src/ReportService.php) |
+| ReportSearch | Searches item names and applies type/status filters | [ReportSearch.php](../src/ReportSearch.php) |
+| ClaimService | Saves claims, checks who can review them, and records decisions and returns | [ClaimService.php](../src/ClaimService.php) |
+| PhotoStorage | Checks uploaded images, saves them, and finds their file paths | [PhotoStorage.php](../src/PhotoStorage.php) |
+| Database | Provides the connection to MySQL/MariaDB | [Database.php](../src/Database.php) |
 
-### item_reports
-| Field | Type | Constraint |
-|---|---|---|
-| report_id | INT UNSIGNED | Primary key, auto-increment |
-| user_id | INT UNSIGNED | Foreign key to users.user_id |
-| item_name | VARCHAR(150) | Required |
-| description | TEXT | Required |
-| location | VARCHAR(200) | Required |
-| event_date | DATE | Required |
-| report_type | ENUM('lost','found') | Required |
-| status | ENUM('open','reserved','returned','resolved') | Default 'open' |
-| photo_path | VARCHAR(255) | Nullable |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
+## 3. Sequence diagrams
 
-### claims
-| Field | Type | Constraint |
-|---|---|---|
-| claim_id | INT UNSIGNED | Primary key, auto-increment |
-| report_id | INT UNSIGNED | Foreign key to item_reports.report_id |
-| claimant_id | INT UNSIGNED | Foreign key to users.user_id |
-| identifying_detail | TEXT | Required, accessible only to claimant and finder |
-| status | ENUM('pending','approved','rejected','closed') | Default 'pending' |
-| created_at | DATETIME | Default CURRENT_TIMESTAMP |
+A sequence diagram shows the order of actions. Read from top to bottom. Solid arrows show requests or actions; dashed arrows show responses.
 
-## Relationships and rules
-One user posts zero or more reports and submits zero or more claims. Each report has exactly one author. Each claim has exactly one claimant and one report. A report receives zero or more claims. The finder is obtained through item_reports.user_id.
+The following diagrams show successful actions. Login checks, database queries, and error handling are grouped into short steps. Here, Database means the MySQL/MariaDB server; the PHP `Database` class supplies its connection.
 
-Use foreign keys and restrict deletion of referenced records. Application rules additionally require:
-- Claims apply only to open found reports posted by another user.
-- Only the finder can approve/reject a pending claim.
-- At most one claim per report is approved.
-- Approval changes the report from open to reserved and closes other pending claims.
-- Only the finder can mark a reserved report returned after handover.
-- Only a lost report's author can mark it resolved.
-- Approval is final in the initial scope. Reopening reservations and disputes remain future improvements.
+### 3.1 A student submits a claim
 
-Approval must lock the report row, recheck status, and update all affected records in one transaction. Claim submission must coordinate with approval through the same report lock so it cannot insert a pending claim after approval.
+Example: a student recognises a found wallet and describes a private detail that was not included in the public report.
 
-## Photos and local storage
-One optional JPG or PNG, maximum 5 MB, is allowed on each lost/found report. PHP validates the actual image type and size and assigns a unique filename. The list shows a thumbnail, details show the larger image, and missing photos show a placeholder.
+```mermaid
+sequenceDiagram
+    actor Student
+    participant Page as claim.php
+    participant Service as ClaimService
+    participant DB as Database
+    Student->>Page: Submit private identifying details
+    Page->>Page: Check login and form security token
+    Page->>Service: Call submit() with the signed-in user ID
+    Service->>Service: Check the identifying details
+    Service->>DB: Start transaction and lock the report
+    DB-->>Service: Current report details
+    Service->>Service: Check open found report and different author
+    Service->>DB: Check for a pending duplicate and save the new claim
+    DB-->>Service: Claim saved after commit
+    Service-->>Page: New claim ID
+    Page-->>Student: Redirect to My claims
+```
 
-Store images outside htdocs, for example C:/xampp/campus-lost-found-storage/items. Store only a relative value such as items/a81f2c.jpg in photo_path. A PHP image endpoint serves validated image content without exposing storage as executable website content. Invalid submissions must create no report. On a database failure, clean up newly saved files.
+The identifying detail must contain 10-2,000 characters. A student cannot claim their own report or submit another pending claim for the same item. Invalid input or a failed check produces an error instead of saving a claim. Only the claimant and the finder can view the private evidence through their respective pages.
 
-Photos are public. Keep at least one ownership-identifying detail out of photos and public descriptions. Each teammate uses their own local database and storage folder. Exclude private configuration and personal uploads from Git and document the settings in a configuration example.
+### 3.2 The finder approves a claim
 
-## Screens
-| Screen | Actions |
+The finder first reads the private evidence on their review page. The diagram starts when they confirm approval.
+
+```mermaid
+sequenceDiagram
+    actor Finder
+    participant Page as review-claims.php
+    participant Service as ClaimService
+    participant DB as Database
+    Finder->>Page: Confirm approval of a claim
+    Page->>Page: Check login, permission, token, and confirmation
+    Page->>Service: Call approve() with the signed-in user ID
+    Service->>DB: Find report ID and lock report then claim
+    DB-->>Service: Current report and claim
+    Service->>Service: Check finder, open report, and pending claim
+    Service->>DB: Check for an existing approved claim
+    DB-->>Service: No approved claim exists
+    Service->>DB: Approve this claim, close other pending claims, reserve item
+    DB-->>Service: Changes saved after commit
+    Service-->>Page: Approval completed
+    Page-->>Finder: Redirect to the updated review page
+```
+
+Approval is allowed only for the finder of that report. It cannot approve a claim on the finder's own behalf. If a check fails, the decision is not saved.
+
+The related database changes use a transaction: they are saved together or rolled back together. The report row is locked before the claim row. Other claim changes for that report must wait and then check its latest state. This prevents two approval requests from approving different claims.
+
+After the real handover, the finder separately confirms return. `markReturned()` checks ownership, a reserved report, and exactly one approved claim before marking the report returned.
+
+## 4. Architecture
+
+### 4.1 Logical view - what the main parts do
+
+The system has accounts, reports, search, claims, and photo storage. Accounts identify students. Reports describe belongings. Search helps students find reports. Claims handle ownership checks and returns. Photo storage handles uploaded images.
+
+### 4.2 Process view - what happens during a request
+
+The browser sends a request to Apache. PHP checks the submitted data and calls the required service. The service reads or updates the database. PHP then sends a page, image, or redirect back to the browser.
+
+A session keeps the user signed in between requests. Claim transactions keep related updates consistent when requests arrive together.
+
+### 4.3 Development view - how the files are organised
+
+| Location | Purpose |
 |---|---|
-| Browse Items | Browse, search, see thumbnails, open details |
-| Register / Login | Register, sign in, sign out |
-| Report an Item | Enter required report fields and optionally select a photo with preview |
-| Item Details | View details and image, submit evidence when eligible |
-| My Reports | Review own reports and claims, approve/reject, record return or recovery |
-| My Claims | View own evidence and current claim status |
+| Root PHP pages | Show forms/results and handle requests |
+| `src/` | Contains the PHP classes in the diagram |
+| `includes/` | Contains shared setup, helpers, header, footer, and navigation |
+| `assets/` | Contains CSS and JavaScript |
+| `config/` | Contains the example configuration and each PC's private settings |
+| `database/` | Contains the initial database schema |
+| `scripts/` | Contains setup and checking scripts |
+| `docs/` | Contains requirements, design, and module instructions |
 
-## Delivery order
-1. Shared XAMPP foundation, schema, connection, configuration example, and setup instructions.
-2. Accounts.
-3. Reports with photos and search.
-4. Claims and returns.
-5. Complete workflow testing and documentation review.
+Team members use branches and pull requests on GitHub. Changes are reviewed before merging into main.
 
-These are design decisions and planned checks. No application behavior has yet been verified.
+### 4.4 Physical view - where the system runs
+
+The current project runs locally using XAMPP. The browser, Apache/PHP, and database can all run on the same PC.
+
+| Part | Location |
+|---|---|
+| Browser | The student's PC |
+| Apache/PHP website | `C:/xampp/htdocs/campus-lost-and-found` |
+| MySQL/MariaDB | XAMPP database service |
+| Photos | An external folder, for example `C:/xampp/campus-lost-found-storage/items` |
+| Local settings | `config/config.php` on each PC |
+
+GitHub stores the project source. XAMPP runs the PHP website. Each team member sets up their own database, configuration, and photo folder.
+
+### 4.5 Why this structure was used
+
+The project uses a client-server structure: the browser requests work from the PHP server. The code also separates page handling, application rules, and storage responsibilities.
+
+PHP pages show forms and handle requests. Service classes apply rules. Database and PhotoStorage handle stored data and images. This makes a change easier to locate and reduces repeated code.
+
+## 5. Database and status rules
+
+| Table | Main information |
+|---|---|
+| `users` | Student name, unique email, and password hash |
+| `item_reports` | Author, item name, description, location, date, lost/found type, status, and optional photo path |
+| `claims` | Report, claimant, private identifying detail, and claim status |
+
+Foreign keys link reports and claims to their users and link each claim to its report. The database uses InnoDB, which supports these relationships and transactions.
+
+| Record | Action | Status change |
+|---|---|---|
+| Lost report | Its author confirms recovery | open to resolved |
+| Found report | Its finder approves a claim | open to reserved |
+| Found report | Its finder confirms handover | reserved to returned |
+| Claim | Finder approves or rejects it | pending to approved or rejected |
+| Other pending claims for the same report | One claim is approved | pending to closed |
+
+A new report starts open. A new claim starts pending. A rejected student may submit a new claim while the report remains open. Earlier decisions stay recorded.
+
+## 6. Photos and access checks
+
+- A report can have one optional JPG or PNG up to 5 MB.
+- PHP checks the actual image type and size, then generates a random filename.
+- Images are stored outside `htdocs`. The database stores their relative paths.
+- `photo.php` loads the image belonging to a report and checks its saved path.
+- If saving a report fails after uploading its image, the service attempts to remove that new image and logs any cleanup failure.
+- Public reports and photos can be viewed without signing in. Private claim details require the correct signed-in user.
+- State-changing forms use POST and a CSRF token. This token helps reject form submissions that did not come from the user's session.
+
+Students should leave one identifying detail out of the public report so an owner can describe it privately.
+
+## 7. Explaining the design
+
+A short explanation of the project:
+
+> Our website helps students report and search for lost belongings. We store users, item reports, and claims. A student can claim a found item by giving private identifying details. The finder reviews the claim and records the return after handing over the item. PHP classes separate account, report, search, claim, and photo work. The website runs locally on XAMPP with a MySQL/MariaDB database.
+
+To explain a diagram, start with what it represents. For the first class diagram, explain users, reports, claims, and the one-to-many relationships. For the PHP class diagram, explain each class's job. For a sequence diagram, follow the arrows from top to bottom using the wallet example.
+
+The diagrams use Mermaid text inside this Markdown file. GitHub turns that text into boxes and arrows. To edit them, open the file's source, change a label or relationship inside a `mermaid` block, and check the preview.
+
+For example, this line means one user can post zero or many reports:
+
+```text
+User "1" -- "0..*" ItemReport : posts
+```
+
+## 8. Related documents and checks
+
+- [Requirements](requirements.md) describe the required features.
+- [Setup](setup.md) explains the local configuration and storage.
+- [Accounts](accounts.md), [reports/photos](reports.md), and [claims/returns](claims.md) explain the modules and their acceptance checks.
+- [Report/search checks](report-search-checks.md) explain the integration checking script.
+
+This design describes the source code. Actual test results and local environment details should be recorded separately. Reviewing a diagram does not prove that the application passed its tests.

@@ -96,10 +96,7 @@ final class ClaimService
         $this->checkActor($actorId);
         $reportId = $this->claimReportId($claimId);
         $this->transaction(function () use ($claimId, $actorId, $reportId): void {
-            [$report, $claim] = $this->lockClaimContext($claimId, $reportId);
-            $this->checkFinder($report, $actorId);
-            $this->checkOpenFound($report);
-            $this->checkPending($claim);
+            [$report, $claim] = $this->lockClaimContext($claimId, $reportId, $actorId);
             if ((int) $claim['claimant_id'] === $actorId) {
                 throw new DomainException('You cannot approve a claim on your own behalf.', 403);
             }
@@ -124,10 +121,7 @@ final class ClaimService
         $this->checkActor($actorId);
         $reportId = $this->claimReportId($claimId);
         $this->transaction(function () use ($claimId, $actorId, $reportId): void {
-            [$report, $claim] = $this->lockClaimContext($claimId, $reportId);
-            $this->checkFinder($report, $actorId);
-            $this->checkOpenFound($report);
-            $this->checkPending($claim);
+            [$report, $claim] = $this->lockClaimContext($claimId, $reportId, $actorId);
             $statement = $this->pdo->prepare('UPDATE claims SET status = ? WHERE claim_id = ?');
             $statement->execute(['rejected', $claimId]);
         });
@@ -176,7 +170,7 @@ final class ClaimService
         return (int) $reportId;
     }
 
-    private function lockClaimContext(int $claimId, int $reportId): array
+    private function lockClaimContext(int $claimId, int $reportId, int $actorId): array
     {
         $report = $this->lockReport($reportId);
         $statement = $this->pdo->prepare('SELECT claim_id, report_id, claimant_id, status
@@ -186,6 +180,9 @@ final class ClaimService
         if (!$claim || (int) $claim['report_id'] !== (int) $report['report_id']) {
             throw new DomainException('Claim not found.', 404);
         }
+        $this->checkFinder($report, $actorId);
+        $this->checkOpenFound($report);
+        $this->checkPending($claim);
         return [$report, $claim];
     }
 

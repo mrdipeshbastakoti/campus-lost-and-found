@@ -68,4 +68,6 @@ Use test accounts that you control. Record expected and actual results after run
 11. Confirm signed-out claim URLs redirect to login, missing/invalid CSRF requests fail, and GET query parameters cannot approve or return an item.
 12. Check lost reporting, photo display, searching, logout, and lost-report resolution still work.
 
-Review the final service methods and supporting files when updating the UML/design documentation. Automated Linux test results for the prepared package are recorded in its verification report. Windows XAMPP and browser appearance still need the local checks above.
+The [design document](design.md) shows the classes and main claim interactions. The team has confirmed the complete workflow on Windows XAMPP. Current automated and team-reported results are recorded in [testing.md](testing.md).
+
+For the repeatable service checks, run `C:/xampp/php/php.exe scripts/check-claims.php` from the project folder. It creates three temporary accounts and two reports, checks permissions and status changes, then removes its own records. Claims use their own transactions, so this script uses explicit cleanup instead of an outer rollback. No photos are uploaded.

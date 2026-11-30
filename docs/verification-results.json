@@ -1,0 +1,692 @@
+{
+  "review_date": "2026-11-30",
+  "application_code_commit": "c5ae6412c1d09eeca0f4548f07d985ade3365daa",
+  "environment": {
+    "os": "Debian GNU/Linux 13",
+    "php": "8.4.27",
+    "database": "MariaDB 11.8.9",
+    "web_server": "PHP development server",
+    "test_data": "isolated database and image folder"
+  },
+  "summary": {
+    "php_files_linted": 34,
+    "search_checks": 21,
+    "report_search_checks": 29,
+    "claim_return_checks": 28,
+    "http_and_concurrency_checks": 112,
+    "mermaid_diagrams": 6
+  },
+  "php_lint": [
+    {
+      "file": "claim.php",
+      "passed": true
+    },
+    {
+      "file": "config/config.example.php",
+      "passed": true
+    },
+    {
+      "file": "includes/bootstrap.php",
+      "passed": true
+    },
+    {
+      "file": "includes/claims-bootstrap.php",
+      "passed": true
+    },
+    {
+      "file": "includes/claims-nav.php",
+      "passed": true
+    },
+    {
+      "file": "includes/footer.php",
+      "passed": true
+    },
+    {
+      "file": "includes/header.php",
+      "passed": true
+    },
+    {
+      "file": "includes/reports-bootstrap.php",
+      "passed": true
+    },
+    {
+      "file": "index.php",
+      "passed": true
+    },
+    {
+      "file": "item.php",
+      "passed": true
+    },
+    {
+      "file": "login.php",
+      "passed": true
+    },
+    {
+      "file": "logout.php",
+      "passed": true
+    },
+    {
+      "file": "manage-found.php",
+      "passed": true
+    },
+    {
+      "file": "my-claims.php",
+      "passed": true
+    },
+    {
+      "file": "my-reports.php",
+      "passed": true
+    },
+    {
+      "file": "photo.php",
+      "passed": true
+    },
+    {
+      "file": "register.php",
+      "passed": true
+    },
+    {
+      "file": "report.php",
+      "passed": true
+    },
+    {
+      "file": "review-claims.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/check-claims.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/check-local.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/check-reports.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/check-search.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/check-setup.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/checklocal.php",
+      "passed": true
+    },
+    {
+      "file": "scripts/setup-storage.php",
+      "passed": true
+    },
+    {
+      "file": "search.php",
+      "passed": true
+    },
+    {
+      "file": "src/AuthService.php",
+      "passed": true
+    },
+    {
+      "file": "src/ClaimService.php",
+      "passed": true
+    },
+    {
+      "file": "src/Database.php",
+      "passed": true
+    },
+    {
+      "file": "src/PhotoStorage.php",
+      "passed": true
+    },
+    {
+      "file": "src/ReportSearch.php",
+      "passed": true
+    },
+    {
+      "file": "src/ReportService.php",
+      "passed": true
+    },
+    {
+      "file": "src/Session.php",
+      "passed": true
+    }
+  ],
+  "web_and_concurrency_cases": [
+    {
+      "test": "Homepage loads",
+      "passed": true
+    },
+    {
+      "test": "Signed-out access redirects: report.php",
+      "passed": true
+    },
+    {
+      "test": "Signed-out access redirects: my-reports.php",
+      "passed": true
+    },
+    {
+      "test": "Signed-out access redirects: my-claims.php",
+      "passed": true
+    },
+    {
+      "test": "Signed-out access redirects: manage-found.php",
+      "passed": true
+    },
+    {
+      "test": "Signed-out access redirects: review-claims.php",
+      "passed": true
+    },
+    {
+      "test": "Form loads: register.php",
+      "passed": true
+    },
+    {
+      "test": "Registration rejects a bad form token",
+      "passed": true
+    },
+    {
+      "test": "Registration rejects different confirmation",
+      "passed": true
+    },
+    {
+      "test": "Registration succeeds for account 1",
+      "passed": true
+    },
+    {
+      "test": "Duplicate email is rejected without case sensitivity",
+      "passed": true
+    },
+    {
+      "test": "Form loads: login.php",
+      "passed": true
+    },
+    {
+      "test": "Wrong password is rejected for account 1",
+      "passed": true
+    },
+    {
+      "test": "Login succeeds for account 1",
+      "passed": true
+    },
+    {
+      "test": "Login rotates the session ID for account 1",
+      "passed": true
+    },
+    {
+      "test": "Form loads: register.php",
+      "passed": true
+    },
+    {
+      "test": "Registration succeeds for account 2",
+      "passed": true
+    },
+    {
+      "test": "Form loads: login.php",
+      "passed": true
+    },
+    {
+      "test": "Wrong password is rejected for account 2",
+      "passed": true
+    },
+    {
+      "test": "Login succeeds for account 2",
+      "passed": true
+    },
+    {
+      "test": "Login rotates the session ID for account 2",
+      "passed": true
+    },
+    {
+      "test": "Form loads: register.php",
+      "passed": true
+    },
+    {
+      "test": "Registration succeeds for account 3",
+      "passed": true
+    },
+    {
+      "test": "Form loads: login.php",
+      "passed": true
+    },
+    {
+      "test": "Wrong password is rejected for account 3",
+      "passed": true
+    },
+    {
+      "test": "Login succeeds for account 3",
+      "passed": true
+    },
+    {
+      "test": "Login rotates the session ID for account 3",
+      "passed": true
+    },
+    {
+      "test": "Form loads: report.php",
+      "passed": true
+    },
+    {
+      "test": "Report form rejects a bad token",
+      "passed": true
+    },
+    {
+      "test": "Report form rejects an impossible date",
+      "passed": true
+    },
+    {
+      "test": "A renamed non-image is rejected",
+      "passed": true
+    },
+    {
+      "test": "An upload above 5 MB is rejected",
+      "passed": true
+    },
+    {
+      "test": "Invalid reports leave no uploaded files",
+      "passed": true
+    },
+    {
+      "test": "A found report with a PNG is created",
+      "passed": true
+    },
+    {
+      "test": "Uploaded image has a random filename",
+      "passed": true
+    },
+    {
+      "test": "Public details escape report text",
+      "passed": true
+    },
+    {
+      "test": "Public photo endpoint serves the uploaded PNG",
+      "passed": true
+    },
+    {
+      "test": "Photo endpoint sets nosniff",
+      "passed": true
+    },
+    {
+      "test": "Name search loads the new report",
+      "passed": true
+    },
+    {
+      "test": "Search escapes form input and report names",
+      "passed": true
+    },
+    {
+      "test": "Invalid search type is rejected",
+      "passed": true
+    },
+    {
+      "test": "Malformed search input is rejected",
+      "passed": true
+    },
+    {
+      "test": "An empty search result is handled",
+      "passed": true
+    },
+    {
+      "test": "Public details exclude account information",
+      "passed": true
+    },
+    {
+      "test": "My Reports excludes another author",
+      "passed": true
+    },
+    {
+      "test": "Form loads: claim.php",
+      "passed": true
+    },
+    {
+      "test": "Claim form rejects a bad token",
+      "passed": true
+    },
+    {
+      "test": "Claim form rejects short evidence",
+      "passed": true
+    },
+    {
+      "test": "Ownership claim is submitted",
+      "passed": true
+    },
+    {
+      "test": "A duplicate pending claim is rejected over HTTP",
+      "passed": true
+    },
+    {
+      "test": "Public details do not expose private evidence",
+      "passed": true
+    },
+    {
+      "test": "Claimant can read their own evidence",
+      "passed": true
+    },
+    {
+      "test": "Claim evidence is escaped",
+      "passed": true
+    },
+    {
+      "test": "Another student cannot read the evidence",
+      "passed": true
+    },
+    {
+      "test": "Direct finder review URL rejects another account",
+      "passed": true
+    },
+    {
+      "test": "Form loads: claim.php",
+      "passed": true
+    },
+    {
+      "test": "Another student may submit their own claim",
+      "passed": true
+    },
+    {
+      "test": "Finder sees both claims",
+      "passed": true
+    },
+    {
+      "test": "Approval rejects a bad token",
+      "passed": true
+    },
+    {
+      "test": "Approval requires evidence confirmation",
+      "passed": true
+    },
+    {
+      "test": "Another account cannot post an approval",
+      "passed": true
+    },
+    {
+      "test": "Finder approval succeeds",
+      "passed": true
+    },
+    {
+      "test": "Approval marks the report reserved",
+      "passed": true
+    },
+    {
+      "test": "Other pending claim is closed",
+      "passed": true
+    },
+    {
+      "test": "A second approval is rejected over HTTP",
+      "passed": true
+    },
+    {
+      "test": "A reserved report rejects new claims over HTTP",
+      "passed": true
+    },
+    {
+      "test": "GET parameters do not record a return",
+      "passed": true
+    },
+    {
+      "test": "Return requires handover confirmation",
+      "passed": true
+    },
+    {
+      "test": "Finder records the handover",
+      "passed": true
+    },
+    {
+      "test": "Public details show returned status",
+      "passed": true
+    },
+    {
+      "test": "Approved claimant sees the completed handover",
+      "passed": true
+    },
+    {
+      "test": "Repeated handover is rejected",
+      "passed": true
+    },
+    {
+      "test": "Form loads: report.php",
+      "passed": true
+    },
+    {
+      "test": "A lost report without a photo is created",
+      "passed": true
+    },
+    {
+      "test": "Details show a no-photo placeholder",
+      "passed": true
+    },
+    {
+      "test": "A missing photo returns 404",
+      "passed": true
+    },
+    {
+      "test": "Form loads: my-reports.php",
+      "passed": true
+    },
+    {
+      "test": "Another account cannot resolve a lost report",
+      "passed": true
+    },
+    {
+      "test": "The author can resolve a lost report",
+      "passed": true
+    },
+    {
+      "test": "Resolved status appears on public details",
+      "passed": true
+    },
+    {
+      "test": "Malformed report IDs are rejected",
+      "passed": true
+    },
+    {
+      "test": "Unknown report IDs return 404",
+      "passed": true
+    },
+    {
+      "test": "GET cannot log a student out",
+      "passed": true
+    },
+    {
+      "test": "Form loads: my-reports.php",
+      "passed": true
+    },
+    {
+      "test": "Logout rejects a bad token",
+      "passed": true
+    },
+    {
+      "test": "POST logout succeeds",
+      "passed": true
+    },
+    {
+      "test": "Protected pages require login again after logout",
+      "passed": true
+    },
+    {
+      "test": "CLI script is unavailable over HTTP: check-search.php",
+      "passed": true
+    },
+    {
+      "test": "CLI script is unavailable over HTTP: check-reports.php",
+      "passed": true
+    },
+    {
+      "test": "CLI script is unavailable over HTTP: check-claims.php",
+      "passed": true
+    },
+    {
+      "test": "CLI script is unavailable over HTTP: check-setup.php",
+      "passed": true
+    },
+    {
+      "test": "CLI script is unavailable over HTTP: setup-storage.php",
+      "passed": true
+    },
+    {
+      "test": "Browser setup check succeeds",
+      "passed": true
+    },
+    {
+      "test": "Form loads: login.php",
+      "passed": true
+    },
+    {
+      "test": "Extra checks sign in the finder",
+      "passed": true
+    },
+    {
+      "test": "Form loads: report.php",
+      "passed": true
+    },
+    {
+      "test": "A genuine JPG is accepted",
+      "passed": true
+    },
+    {
+      "test": "The JPG is served with its correct content type",
+      "passed": true
+    },
+    {
+      "test": "Form loads: register.php",
+      "passed": true
+    },
+    {
+      "test": "Create an isolated account for the failed-insert check",
+      "passed": true
+    },
+    {
+      "test": "Form loads: login.php",
+      "passed": true
+    },
+    {
+      "test": "Sign in the cleanup-check account",
+      "passed": true
+    },
+    {
+      "test": "Form loads: report.php",
+      "passed": true
+    },
+    {
+      "test": "A database insert failure returns a handled error",
+      "passed": true
+    },
+    {
+      "test": "A failed database insert removes the newly uploaded image",
+      "passed": true
+    },
+    {
+      "test": "Competing requests wait for the same locked report",
+      "passed": true
+    },
+    {
+      "test": "Only one of two competing approvals succeeds",
+      "passed": true
+    },
+    {
+      "test": "Competing approvals leave one approved and one closed claim",
+      "passed": true
+    },
+    {
+      "test": "The concurrently approved report remains reserved",
+      "passed": true
+    },
+    {
+      "test": "Competing requests wait for the same locked report",
+      "passed": true
+    },
+    {
+      "test": "Only one of two competing duplicate submissions succeeds",
+      "passed": true
+    },
+    {
+      "test": "Competing duplicate submissions leave one claim",
+      "passed": true
+    }
+  ],
+  "service_script_output": {
+    "check-search": "PASS: Empty search includes the test reports\nPASS: Filters work without a keyword\nPASS: Finds all matching reports\nPASS: Newest first with a consistent tie order\nPASS: Searches within item names\nPASS: Trims spaces and matches case-insensitively\nPASS: Filters lost reports\nPASS: Filters found reports\nPASS: Filters open reports\nPASS: Combines name, type, and status\nPASS: Filters returned reports\nPASS: Filters resolved reports\nPASS: Returns an empty array for no matches\nPASS: Treats underscore and percent as literal text\nPASS: SQL-like text cannot broaden the search\nPASS: Returns only public report-list fields\nPASS: Rejects invalid search options\nPASS: Rejects invalid search options\nPASS: Rejects invalid search options\nPASS: Temporary reports removed by rollback\nPASS: Temporary account removed by rollback\n21 search checks passed.\n",
+    "check-reports": "PASS: Creates an open lost report without a photo\nPASS: Creates an open found report\nPASS: Reports created through the service appear in search\nPASS: Item-name search includes both matching report types\nPASS: Lost filter includes both authors without found reports\nPASS: Found filter excludes lost reports\nPASS: Open filter finds the new reports\nPASS: Name, type, and status filters work together\nPASS: Unknown item name returns no matches\nPASS: Search returns public report fields without private account or claim data\nPASS: My Reports contains only the first author's reports\nPASS: The second author sees only their own report\nPASS: Rejects a missing item name\nPASS: Rejects a missing description\nPASS: Rejects an impossible date\nPASS: Rejects an invalid report type\nPASS: Rejected reports add no searchable records\nPASS: Another account cannot resolve the author's lost report\nPASS: Unauthorized resolution leaves the report open in search\nPASS: A found report cannot use the lost-report resolution action\nPASS: Rejected resolution leaves the found report open\nPASS: Author recovery appears in the resolved search filter\nPASS: Resolved report disappears from the open filter\nPASS: Lost reports remain searchable after recovery\nPASS: Recovery leaves the other author's report unchanged\nPASS: Repeated recovery action is rejected\nPASS: Recovery changes status without adding or removing reports\nPASS: Rollback removes the temporary reports\nPASS: Rollback removes both temporary accounts\n29 report and search integration checks passed.\n",
+    "check-claims": "PASS: A valid claim starts pending\nPASS: A finder cannot claim their own report\nPASS: Lost reports do not accept claims\nPASS: A duplicate pending claim is rejected\nPASS: Short identifying details are rejected\nPASS: Another student cannot read the finder review\nPASS: A claimant sees only their own claim\nPASS: The finder sees both claims\nPASS: Another student cannot approve a claim\nPASS: Another student cannot reject a claim\nPASS: An open item cannot be marked returned\nPASS: Rejection leaves the report open\nPASS: A decided claim cannot be rejected again\nPASS: A rejected student can submit a new claim\nPASS: The selected claim becomes approved\nPASS: Approval reserves the item\nPASS: Other pending claims close after approval\nPASS: Earlier rejection stays recorded\nPASS: A second approval is rejected\nPASS: A reserved item rejects new claims\nPASS: Only the finder can record the return\nPASS: The finder can confirm handover\nPASS: The approved claim remains in the history\nPASS: A second return is rejected\nPASS: A returned item rejects new claims\nPASS: Service transactions are finished\nPASS: Temporary reports and their claims are removed\nPASS: Temporary accounts are removed\n28 claim and return checks passed.\n"
+  },
+  "php_file_sha256": {
+    "claim.php": "56c0b86e13bc1863342a7143700a6dbcb1ef6a9bf153973c230e58d75e056047",
+    "config/config.example.php": "a0d82d32a4c0deb86726a0de35a554f248d891fb464d5bfadf5b2c691be1fbfd",
+    "includes/bootstrap.php": "bb64c4c379e9196ffea23997cfcd988df9480feb52cc3e34630f2fe0d5e02f40",
+    "includes/claims-bootstrap.php": "5ae3ae0e7e7c5ca9305eac06055b33cc20596d5ac1e574382abb5a0fbf9abf4a",
+    "includes/claims-nav.php": "ca680beba4ff4f00616386f779233c95349dc6554d7ac22035e5a1e34d512bcc",
+    "includes/footer.php": "fb8dd014d81cd5366462a64aed92f2275e9922153f914a044e17dd5978532261",
+    "includes/header.php": "ec0a39427365b07ea206f96e7c6fef7704864dcd5eef088f1d71091f74bcbe29",
+    "includes/reports-bootstrap.php": "546c7229e3f897f17a44d48247690fcae7f1b133aac123938634b4e9858d1954",
+    "index.php": "1b9273ac17c0a8c3e67ca486bb34f2256713b943312d0e235abcc738d6813d9d",
+    "item.php": "e52aa99007e821bf51f161f6d43f601327ee1e560788ffc8acab253b42c037cd",
+    "login.php": "0314a0e0ba3f338e6ba768c2b7af0b3f8e696d3c2fdeb82127f70e7e22e75d91",
+    "logout.php": "0bd79f7185019baf05b7b65bb9b0d425de35c5dc087780275b8e08a1bd5f1644",
+    "manage-found.php": "bdd38eff6099df8873e009eacbb2164babc1bf4b6d0d306d7e376e4b7f2ba7b8",
+    "my-claims.php": "d5ab3fd7be2d81dff3fa3555385b9315a9ce6c922cd6c7e0c46ea0436373ae1b",
+    "my-reports.php": "5f2c618944b56bab791b38bc15e0a6f781d5e9c4fe64731079b35ddcde65ecfb",
+    "photo.php": "00d656e601e74eaab21082853b0911ba16494f37ea538d88a3e50d1d51d7927b",
+    "register.php": "b05b0eddd7baaa20e5ef884a0edd5e74adcec62ee52ae6fbf3e3b7c3cfcd81a4",
+    "report.php": "5ee4ae8c34b2336b4bb64857bcb63b7a8199da7f6213ed1c4f6ee47030f2c913",
+    "review-claims.php": "36acae12d0f36ce36f060fccbed88c3a528331e52c0049de743f9d4493f3bc06",
+    "scripts/check-claims.php": "a34952ace8bd7dcf85596265d9516bb5e3cd64e3d1727c242790877dba964a58",
+    "scripts/check-local.php": "22bc592646c0b9a6c41af380019d2ffa644102338afa3ed808c12f70733a5334",
+    "scripts/check-reports.php": "1855b4a70038f7d52144715debb3014081ca470b420969f9e1bfdbec861d5ab5",
+    "scripts/check-search.php": "ffa09ee7e6176951ea73df3c7da7454621181d5a98955c59cca278f8eb1812ab",
+    "scripts/check-setup.php": "967b6f8612582b780c579f4c3c06bdce8ad39bb378ec0b2f1dc8c0319870b194",
+    "scripts/checklocal.php": "38d08ef345538ee874c9c477845bd60f663205cb55679b9bc88038b9923e0a39",
+    "scripts/setup-storage.php": "a81a98237a2a857cc7e0960d5cc9ad4f76983ec57dbd54847d711393c9ef1dab",
+    "search.php": "8c5ada83466db0cee47af41a32b42218d7e48890d2730d78cb48de4f42dcda49",
+    "src/AuthService.php": "bc983001437b658fafaa7d5dab5a698e7b807e8bbc2de5503b1532de337f2133",
+    "src/ClaimService.php": "be6fad38c2cb624d56f2505bf5fa80992607f2920a1a68e9ca68e93981f100a6",
+    "src/Database.php": "253c61d2c8e0d557ec86366d7d4c3bfe30bdd62ac46799a3e9aa8b25d25640b7",
+    "src/PhotoStorage.php": "9be2323e4b4405b07c9f7c418cc75336229669940658419b6499f9acab3be739",
+    "src/ReportSearch.php": "cc2adfa27a4dea8ccdf7cc8b0c52a05bb87a1777546023b3893ee9bc356912f5",
+    "src/ReportService.php": "119d05401163af961b91abcf7577ce6fa095d483ba808cbc63cc76209f9a9686",
+    "src/Session.php": "13db08a5a994f86fb05e59e49b6588a62dbaf804f6b9cd3be13dbc7ea2edf95b"
+  },
+  "windows_confirmation": {
+    "source": "Dipesh confirmed all four members completed the full workflow",
+    "confirmed_on": "2026-11-30",
+    "coverage": "report, claim, approval, return",
+    "individual_logs": "not supplied"
+  },
+  "diagram_checks": [
+    {
+      "file": "docs/design.md",
+      "diagram": 1,
+      "type": "classDiagram",
+      "passed": true
+    },
+    {
+      "file": "docs/design.md",
+      "diagram": 2,
+      "type": "classDiagram",
+      "passed": true
+    },
+    {
+      "file": "docs/design.md",
+      "diagram": 3,
+      "type": "sequence",
+      "passed": true
+    },
+    {
+      "file": "docs/design.md",
+      "diagram": 4,
+      "type": "sequence",
+      "passed": true
+    },
+    {
+      "file": "docs/final-report.md",
+      "diagram": 1,
+      "type": "classDiagram",
+      "passed": true
+    },
+    {
+      "file": "docs/final-report.md",
+      "diagram": 2,
+      "type": "sequence",
+      "passed": true
+    }
+  ]
+}

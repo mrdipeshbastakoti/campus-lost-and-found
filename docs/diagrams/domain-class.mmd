@@ -1,0 +1,21 @@
+classDiagram
+    direction TB
+    class User {
+        user_id : int
+        name : string
+        email : string
+    }
+    class ItemReport {
+        report_id : int
+        item_name : string
+        report_type : string
+        status : string
+    }
+    class Claim {
+        claim_id : int
+        identifying_detail : string
+        status : string
+    }
+    User "1" -- "0..*" ItemReport : posts
+    User "1" -- "0..*" Claim : submits
+    ItemReport "1" -- "0..*" Claim : receives

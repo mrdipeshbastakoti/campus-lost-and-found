@@ -1,7 +1,8 @@
 # Local setup with XAMPP
 
-## Foundation scope
-The foundation provides the schema, shared PDO connection, photo-folder setup command, and command-line setup check. Account screens, reports, uploads and claims are subsequent features. PHP 8 or later with pdo_mysql is required.
+## What is included
+
+The project includes accounts, lost/found reports, photos, search, private claims, and return confirmation. Use PHP 8 or later with `pdo_mysql` and `fileinfo` enabled. Each PC needs its own database settings and photo storage folder.
 
 ## Windows setup
 1. Clone the repository to C:/xampp/htdocs/campus-lost-and-found.
@@ -48,9 +49,21 @@ After it passes, run `php scripts/check-setup.php` and open http://localhost/cam
 ## Team conventions
 All services use Database::connect() by requiring src/Database.php with a path based on __DIR__. Use prepared statements for user input. Keep the established table/column names. Configuration and uploads belong to each teammate's machine and are ignored by Git.
 
-Approval and claim submission must later lock the report row and update related data in a transaction. Foreign keys in this foundation do not enforce permissions, valid transitions, or one approved claim per report.
+Claim submission and decisions use transactions and lock the report row before changing claim data. The service checks permissions, allowed status changes, and existing approvals. Foreign keys keep the stored relationships valid.
 
-Photo validation and serving are future report-feature work. Use JPG/PNG, 5 MB maximum, unique filenames and cleanup on failure. Configure PHP upload_max_filesize to at least 5M and post_max_size above that (for example 8M) before testing uploads, and restart Apache after php.ini changes.
+Photo validation and serving are implemented. Use JPG/PNG, 5 MB maximum. The server checks the image, generates a filename, and attempts cleanup if report insertion fails. Configure PHP upload_max_filesize to at least 5M and post_max_size above that (for example 8M) before testing uploads, and restart Apache after php.ini changes.
+
+## Check the completed project
+
+Open the website and use the account, report/photo, and claims checklists in `docs/`. From the project folder, run the script checks separately:
+
+```bat
+C:/xampp/php/php.exe scripts/check-search.php
+C:/xampp/php/php.exe scripts/check-reports.php
+C:/xampp/php/php.exe scripts/check-claims.php
+```
+
+The search and report checks roll back their temporary records. The claims check needs its service transactions to commit, then removes only the temporary accounts, reports, and claims it created. It uploads no photos. All three scripts are CLI-only. See [testing.md](testing.md) for results and limitations.
 
 ## Review checks
 - Run the setup command with correct settings and record the result.

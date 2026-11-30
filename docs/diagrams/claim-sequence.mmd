@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor Student
+    participant Page as claim.php
+    participant Service as ClaimService
+    participant DB as Database
+    Student->>Page: Submit private identifying details
+    Page->>Page: Check login and form security token
+    Page->>Service: Call submit() with the signed-in user ID
+    Service->>Service: Check the identifying details
+    Service->>DB: Start transaction and lock the report
+    DB-->>Service: Current report details
+    Service->>Service: Check open found report and different author
+    Service->>DB: Check for a pending duplicate and save the new claim
+    DB-->>Service: Claim saved after commit
+    Service-->>Page: New claim ID
+    Page-->>Student: Redirect to My claims

@@ -12,10 +12,10 @@ Check that the stylesheet loads, the navigation links work, and the page fits a 
 
 Keep public PHP pages in the project root for this version. Set `$pageTitle` and `$activePage` before including `includes/header.php`. Include `includes/footer.php` after the page content. The header escapes the page title. New pages must escape their own user-provided content.
 
-For example, an account page can set `$activePage = 'accounts'`. Add its navigation link when the account feature is ready. Session handling and redirects belong before the header outputs HTML.
+For example, the login page sets `$activePage = 'login'`. Session handling and redirects run before the header outputs HTML.
 
-The homepage currently introduces the project. It does not query reports or implement accounts. Shiva will replace the introductory content with report browsing when that feature is built.
+The homepage introduces the project and explains the report, claim, and return process. Browsing is handled by `search.php`. The shared header shows the account, report, and claim links that apply to the signed-in user.
 
 ## Verification
 
-The file paths and includes were reviewed. PHP was unavailable in the preparation environment, so PHP linting and XAMPP browser testing remain pending. Existing database setup results do not test these new layout files.
+The final review checks PHP syntax, shared includes, and HTTP responses. The team has also confirmed the full workflow on Windows XAMPP. See [testing.md](testing.md) for the recorded checks and their scope.

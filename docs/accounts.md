@@ -1,5 +1,5 @@
 # Accounts
-feature covers registration, login, logout, and the account links in the shared header. It uses the existing users table and Database::connect(). No schema change or additional SQL import is needed.
+This module handles registration, login, logout, and the account links in the shared header. It uses the existing users table and Database::connect(). No schema change or additional SQL import is needed.
 
 ## Files
 
@@ -21,7 +21,7 @@ Names allow 1–100 Unicode characters. Emails are trimmed, converted to lowerca
 
 Account pages use no-store responses. Account emails and password hashes are not displayed in the public header. Errors from the database go to PHP's error log; visitors see a general failure message.
 
-## Shared API for later features
+## Using accounts from other pages
 
 Public PHP pages stay in the project root for this version. Before any HTML output:
 
@@ -34,13 +34,13 @@ This returns the signed-in user ID or redirects to login. On optional-login page
 
 Use Session::csrfToken() in hidden form fields and Session::validCsrf(postString('csrf_token')) before state changes. Use escape() for text written into HTML. Keep session handling, POST processing, and redirects before requiring the shared header.
 
-The implementation refines the earlier UML draft: register() returns the new integer user ID rather than a User object; currentUserId() returns ?int. AuthService uses static methods and the existing Database connection. Session is the supporting session/CSRF class. Future diagrams should reflect these signatures.
+`register()` returns the new integer user ID. `currentUserId()` returns an integer or null. `AuthService` uses static methods, and `Session` handles session startup and form tokens. The [design document](design.md) shows how these classes fit into the application.
 
-## Verification before handoff
+## Earlier verification
 
 Eight PHP files passed PHP linting. Thirty-two HTTP/database checks passed on PHP 8.4.27 and MariaDB 11.8.9, using the repository schema and Database.php. Checks included valid/invalid registration, case-insensitive duplicate emails, password hashing, wrong/correct login, session ID rotation, rejected CSRF tokens, POST-only logout, session invalidation, escaped form values, malformed inputs, stylesheet responses, and a handled database failure.
 
-This was a Linux PHP development-server test, not a Windows XAMPP or visual browser test. The code uses PHP 8 syntax. Dipesh must record the XAMPP results separately. No claim is made that the application is error-free.
+These results came from a Linux PHP development server. The [current test record](testing.md) separates repeatable script checks from the team's Windows XAMPP results.
 
 ## Local review checklist
 
