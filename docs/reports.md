@@ -40,7 +40,7 @@ post_max_size = 8M
 
 Save and restart Apache. The PHP `fileinfo` extension must be enabled. Standard XAMPP installations normally include it; if it is disabled, enable the existing `extension=fileinfo` line and restart Apache.
 
-The image endpoint accepts a report ID, never a caller-supplied filesystem path. It serves only supported images under the configured `items` folder. If database insertion fails after a new photo is saved, the service removes that new photo. Invalid report fields are rejected before saving a photo. A small browser preview is optional; posting still works without JavaScript.
+The image endpoint accepts a report ID, never a caller-supplied filesystem path. It serves only supported images under the configured `items` folder. If database insertion fails after a new photo is saved, the service attempts to remove it and logs a cleanup failure if the filesystem prevents removal. Invalid report fields are rejected before saving a photo. A small browser preview is optional; posting still works without JavaScript.
 
 ## Service methods
 
@@ -70,4 +70,4 @@ Record actual outcomes separately after running these on your own PC:
 8. Check item names/descriptions containing HTML-like text. The text must display without executing.
 9. Verify login, logout, and search filters still work, including Search items in the navigation.
 
-Do not link to claims pages until that increment exists. The claims integration will add links from eligible found-item details and the author's report area while preserving the search and reporting links.
+Claims are integrated. Eligible found-item details link to the private claim form, while the finder's reports link to claim review and return confirmation. Search and lost-report recovery continue to use their existing pages. See [claims.md](claims.md) and the [test record](testing.md).
