@@ -1,6 +1,6 @@
 # Report and search integration checks
 
-Run `scripts/check-reports.php` after the item-report service is available. It checks that reports created and resolved through `ReportService` are returned correctly by `ReportSearch`.
+Run `scripts/check-reports.php` on the latest main branch. It checks that reports created and resolved through `ReportService` are returned correctly by `ReportSearch`.
 
 ## Run locally
 
@@ -47,4 +47,4 @@ The 29 checks passed with PHP 8.4.27 and MariaDB 11.8.9 on Linux, using the comm
 
 A deliberately failing assertion confirmed that the script exits with status 1 and still rolls back its temporary rows. Existing accounts, reports, private claims, and a file in photo storage were checked before and after the runs and remained unchanged. Missing prerequisites, nontransactional tables, and browser access were also checked.
 
-Windows XAMPP verification remains to be run locally. Uploads, photo display, form CSRF, and browser navigation should be checked using the item-reports acceptance checklist when that feature is complete.
+The team has confirmed the complete workflow on Windows XAMPP. Uploads, photo display, form tokens, and browser navigation also need the report checklist because this script checks service behavior only. See [testing.md](testing.md) for the current results and how they were recorded.
