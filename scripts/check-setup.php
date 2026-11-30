@@ -34,7 +34,7 @@ try {
     }
     echo "PASS: Photo storage folder is writable from PHP CLI." . PHP_EOL;
     echo "Server version: " . $pdo->getAttribute(PDO::ATTR_SERVER_VERSION) . PHP_EOL;
-    echo "Apache upload handling will be checked when the report feature is built." . PHP_EOL;
+    echo "Next: open scripts/checklocal.php through localhost, then test a photo using Report an item." . PHP_EOL;
 } catch (Throwable $error) {
     fwrite(STDERR, "FAIL: " . $error->getMessage() . PHP_EOL);
     exit(1);
