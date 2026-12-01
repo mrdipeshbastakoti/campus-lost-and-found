@@ -1,6 +1,6 @@
 # System design - Campus Lost and Found
 
-This document explains the completed accounts, reports, search, and claims features. The diagrams show the main ideas; smaller implementation details are left in the source code. The tested code revision and results are recorded in [testing.md](testing.md).
+This document explains the completed accounts, reports, search, and claims features. The diagrams show the main ideas; smaller implementation details are left in the source code. The local testing guide is [testing.md](testing.md).
 
 ## 1. What the system does
 

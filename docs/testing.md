@@ -1,42 +1,37 @@
-# Testing and validation
+# Testing on Windows XAMPP
 
-Review date: 30 November 2026.
+Our team runs the website locally on Windows using XAMPP. This guide explains the main workflow, checks to repeat and how to record results. No additional operating system or testing framework is needed.
 
-The final review used a separate Linux environment with PHP 8.4.27 and MariaDB 11.8.9. The schema was imported into a new test database, and photos were stored in a separate test folder. No teammate's local database or uploads were used.
+## What the team has confirmed
 
-## Results
+On 30 November 2026, Dipesh confirmed that all four members had completed the report, claim, approval and return workflow on Windows XAMPP. This is the team leader's confirmation; separate logs and exact software versions from every PC were not supplied. Earlier setup output showed MariaDB 10.4.32.
 
-| Check | Result | Scope |
-|---|---|---|
-| PHP syntax | 34 tracked PHP files passed | Pages, services, configuration example, helpers, and checking scripts |
-| Search script | 21 checks passed | Names, filters, sorting, public fields, invalid input, and rollback |
-| Report/search script | 29 checks passed | Posting, author-only lists, validation, lost-item recovery, and search integration |
-| Claims script | 28 checks passed | Private lists, permissions, duplicate claims, rejection, approval, return, and cleanup |
-| HTTP and competing-request checks | 112 checks passed | Accounts, sessions, forms, uploads, privacy, status changes, direct URLs, and competing claim requests |
-| Mermaid diagrams | Six diagram blocks parsed successfully | Four design-guide diagrams and two report diagrams; this does not test application behavior |
+This confirms the main workflow. It does not mean every invalid input or permission check below was run by every member.
 
-The three committed service scripts account for 78 checks. The additional 112 assertions came from a separate review harness using real HTTP requests and independent PHP processes. That harness was used for this review and is not an application dependency. Its case results are saved in [verification-results.json](verification-results.json).
+## Repeat the browser checks
 
-The review checked actual JPG and PNG uploads, rejected a renamed non-image and a file above 5 MB, and verified escaped public and private text. A deliberately failed report insert confirmed that its newly uploaded image was removed. CLI scripts returned 404 when requested through HTTP.
+Start Apache and MySQL in XAMPP. Use test accounts and dummy item details.
 
-For competing requests, a separate database connection held the report lock while two workers attempted approval. Once released, one succeeded and the other was rejected; the database contained one approved claim, one closed claim, and a reserved report. A similar check allowed only one of two simultaneous duplicate submissions to create a claim.
+| Check | What should happen |
+|---|---|
+| Open the browser setup check | PHP, database and photo-storage checks pass |
+| Register, log in and log out | A student can sign in; protected pages require login again after logout |
+| Try a wrong password or duplicate registration | The request is rejected |
+| Post a lost report without a photo | It appears in search and My Reports |
+| Post a found report with a JPG or PNG | The thumbnail and detail image display correctly |
+| Try a fake image or an image over 5 MB | It is rejected without creating a report |
+| Search by name, type and status | Results match the selected options; no matches show an empty-results message |
+| Submit a claim from another account | The claim starts pending; its evidence stays private |
+| Try the review page as an unrelated student | Access is denied |
+| Approve a claim as the finder | The item becomes reserved, not returned; other pending claims close |
+| Confirm handover as the finder | The item becomes returned and rejects new claims |
+| Recover a lost item as its author | Its report becomes resolved |
 
-## Team confirmation on Windows XAMPP
+Use a separate browser profile or sign out between accounts. For detailed cases, see [accounts](accounts.md), [reports](reports.md) and [claims](claims.md).
 
-On 30 November 2026, Dipesh confirmed that all four members had completed the report, claim, approval, and return workflow on Windows XAMPP.
+## Optional script checks
 
-| Team member | Full workflow | Evidence recorded |
-|---|---|---|
-| Dipesh Bastakoti | Passed, reported by team leader | Confirmation in the project discussion |
-| Sajan Dahal | Passed, reported by team leader | Confirmation in the project discussion |
-| Surya KC | Passed, reported by team leader | Confirmation in the project discussion |
-| Shiva Khadka | Passed, reported by team leader | Confirmation in the project discussion |
-
-This confirmation does not supply a separate log, version list, screenshot set, or result for every negative test on every PC. The earlier setup output recorded MariaDB 10.4.32 on a Windows XAMPP machine. The fresh automated results above use the listed Linux versions.
-
-## Repeat the script checks
-
-Keep Apache/MySQL and the existing private configuration ready. From the project folder in a standard Windows XAMPP installation:
+The project includes plain PHP checking scripts. With MySQL running and the local configuration ready, run these from the project folder in the VS Code terminal:
 
 ```bat
 C:/xampp/php/php.exe scripts/check-setup.php
@@ -45,18 +40,24 @@ C:/xampp/php/php.exe scripts/check-reports.php
 C:/xampp/php/php.exe scripts/check-claims.php
 ```
 
-Open `http://localhost/campus-lost-and-found/scripts/checklocal.php` to check the web server's PHP and storage access. Then repeat the module acceptance checklists for forms and browser behavior.
+Adjust the PHP path if XAMPP is installed elsewhere. Search should finish with 21 checks passed, reports with 29, and claims with 28. These are expected successful outputs, not new Windows results recorded by this guide. Save the output from your own run.
 
-The search and report scripts create temporary rows inside a transaction and roll them back. The claims script creates its own temporary records, allows the service's transactions to finish, and explicitly deletes only those records in the final cleanup step. It uploads no images. If interrupted before cleanup, its temporary account emails begin with `ClaimCheck-` so those specific test records can be identified. Auto-increment counters can advance during checks.
+The search and report scripts create temporary records and roll them back. The claims script removes only its own temporary records after its checks. If interrupted, it may leave records with account emails beginning `ClaimCheck-`. The scripts upload no photos and can advance database ID counters. Use a local development database.
 
-## Development and review method
+Open http://localhost/campus-lost-and-found/scripts/checklocal.php for the browser setup check. The service scripts run in the terminal and do not replace browser testing of forms, navigation and actual uploads.
 
-The project uses plain PHP assertions in CLI scripts and acceptance checklists. It does not use PHPUnit, Selenium, or a committed CI/CD workflow. The repository history does not demonstrate test-first development, so we do not describe the project as TDD.
+## Record results
 
-The team used feature branches and pull requests, with Dipesh handling integration. This was practical review and checking rather than a formal inspection process. During the final review, source inspection covered database queries, server-side permissions, form tokens, output escaping, photo paths, and claim transaction ordering.
+For each new test run, record the date, tester, environment, action, expected result and actual result. A short record can use this format:
 
-## Limits of the results
+| Date and tester | Test | Expected result | Actual result and evidence |
+|---|---|---|---|
+| Fill after running | Wrong password | Login rejected | Record what happened and the screenshot or output location |
 
-Passing these checks supports the tested cases; it does not prove every possible input or deployment is correct. The fresh HTTP checks used PHP's development server, not Windows Apache. Team confirmation covers the basic Windows workflow. Accessibility, sustained load, disaster recovery, and production hosting have not been formally tested.
+Do not mark a check passed before running it. Keep screenshots free of real passwords, private claim details and local credentials.
 
-For a presentation, use test accounts and dummy item details. Do not display real passwords, private claim evidence, or local database settings.
+## Review and limits
+
+The team used feature branches, pull requests and relevant local checks when combining features. We used plain PHP scripts rather than PHPUnit or Selenium, and did not follow test-first development or set up an automatic CI/CD pipeline.
+
+Additional automated results from the separate assisted review are preserved in [review-notes.md](review-notes.md). They are not the team's Windows test record. The application has not had formal production load, accessibility or disaster-recovery testing.

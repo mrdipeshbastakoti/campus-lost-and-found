@@ -6,7 +6,7 @@ The application uses PHP's built-in features and a MySQL-compatible database. It
 
 | Software | How it is used | License or terms |
 |---|---|---|
-| PHP, including PDO and fileinfo | Runs the pages, connects to the database, checks images, and handles sessions and passwords | The tested PHP 8.4.27 package includes PHP License 3.01 notices, Zend Engine 2.00 notices, and separate notices for bundled components such as libmagic under its BSD two-clause license. PHP's current licensing page also explains the later BSD-3-Clause license and upgrade option. Use the notices supplied with the installed release. |
+| PHP, including PDO and fileinfo | Runs the pages, connects to the database, checks images, and handles sessions and passwords | Use the notices supplied with the installed PHP release. The additional review examined PHP 8.4.27: PHP License 3.01, Zend Engine 2.00 and separate bundled-component notices. PHP licensing varies by release; see the official links below. |
 | MariaDB Server | Stores users, reports, and claims in the XAMPP environment | GPL version 2. The server's third-party components have their own notices. |
 | Apache HTTP Server | Runs the local website through XAMPP | Apache License 2.0 |
 | XAMPP | Installs the local web and database environment | The compilation is GPL; each included product keeps its own license. |

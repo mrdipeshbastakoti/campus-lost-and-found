@@ -18,4 +18,4 @@ The homepage introduces the project and explains the report, claim, and return p
 
 ## Verification
 
-The final review checks PHP syntax, shared includes, and HTTP responses. The team has also confirmed the full workflow on Windows XAMPP. See [testing.md](testing.md) for the recorded checks and their scope.
+Use the local checks above after changing the shared layout. The team leader confirmed the main workflow on Windows XAMPP; see [testing.md](testing.md) for the scope of that confirmation and how to record new checks.

@@ -52,6 +52,8 @@ Each increment adds working functionality and includes relevant review and testi
 
 ## Documentation
 
+Start with [Understanding the project](docs/project-guide.md) for the workflow, member contributions and repository structure.
+
 - [Local setup and troubleshooting](docs/setup.md)
 - [Requirements and acceptance checks](docs/requirements.md)
 - [Architecture and UML design](docs/design.md)
@@ -60,7 +62,7 @@ Each increment adds working functionality and includes relevant review and testi
 - [Reports, photos, and local acceptance checks](docs/reports.md)
 - [Claims, decisions, and returns](docs/claims.md)
 - [Report and search integration checks](docs/report-search-checks.md)
-- [Current test results and repeatable checks](docs/testing.md)
+- [Windows testing and result recording](docs/testing.md)
 - [Reused software and licenses](docs/reuse-and-licenses.md)
 - [Maintenance and three-year handoff plan](docs/maintenance.md)
 
@@ -68,7 +70,7 @@ Each increment adds working functionality and includes relevant review and testi
 
 The [final report](docs/final-report.md) follows the professor's eight required sections. Printable and editable copies are in [submission/](submission/). The [submission guide](docs/submission.md) explains the package contents and the remaining cover details to confirm.
 
-The first three increments are implemented. The team has confirmed the full workflow on Windows XAMPP. The final review also records repeatable service, HTTP, and competing-request checks. These results describe the tested cases, not every possible input or deployment.
+The three increments are implemented. Dipesh confirmed that all four members completed the main workflow on Windows XAMPP. The testing guide explains how to repeat checks and record your own results.
 
 ## Team members
 

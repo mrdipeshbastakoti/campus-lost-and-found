@@ -41,10 +41,8 @@ A failure prints `FAIL:` and exits with status 1. If report-service files are mi
 
 The script creates two temporary accounts and three reports in a database transaction. It rolls back on success or failure and checks that the temporary rows are gone. The report creation calls do not include uploads, so no photos are saved or deleted. MySQL may advance auto-increment counters even when records are rolled back.
 
-## Verification of this script
+## Record the run
 
-The 29 checks passed with PHP 8.4.27 and MariaDB 11.8.9 on Linux, using the committed report backend from `499777b1fd91c0834a0f9278af07aa3df6646a97`. The existing 21-check search script also passed.
+Save the output from your own Windows XAMPP run, including the date and tester. The 29-check message above is the expected output when every assertion passes. It is not evidence of a new run on your PC.
 
-A deliberately failing assertion confirmed that the script exits with status 1 and still rolls back its temporary rows. Existing accounts, reports, private claims, and a file in photo storage were checked before and after the runs and remained unchanged. Missing prerequisites, nontransactional tables, and browser access were also checked.
-
-The team has confirmed the complete workflow on Windows XAMPP. Uploads, photo display, form tokens, and browser navigation also need the report checklist because this script checks service behavior only. See [testing.md](testing.md) for the current results and how they were recorded.
+This script checks service behavior without uploads. Also use the [report checklist](reports.md#local-acceptance-checks) for photos, forms and navigation. See [testing.md](testing.md) for the team's confirmed workflow and result format. Earlier assisted review results are preserved in [review-notes.md](review-notes.md).

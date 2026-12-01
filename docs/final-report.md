@@ -30,43 +30,31 @@ Repository: https://github.com/mrdipeshbastakoti/campus-lost-and-found
 
 ## 1 Executive Summary and Business Vision
 
-Students can lose belongings in classrooms, the library, and other campus areas. Our project provides one place to report these items and search for matching reports. A student who recognises a found item can send private identifying details. The finder reviews those details and records the decision and eventual return.
+Our website gives students one place to report and search for lost belongings. A student who recognises a found item can send private identifying details. The finder reviews the evidence, decides the claim and records the return after handover.
 
-The first version includes accounts, lost/found reports, optional photos, search filters, private claims, and recovery or return status. Students arrange the physical handover outside the website. Keeping identifying details private helps the finder assess a claim without publishing the owner's evidence.
+This is a generic campus product prototype with Dong-Eui University branding. It could be adapted for another campus. It is a course project, not an official university service commissioned by the university.
 
-We classify the system as a generic campus lost-and-found product prototype. Its first interface uses Dong-Eui University branding, but the same workflow could serve another campus after configuration and interface changes. It is a student project; it has not been commissioned or deployed as an official university service.
-
-The working version runs locally with PHP and a MySQL-compatible database through XAMPP. The project demonstrates a complete small workflow and a shared development process. Production hosting and automated ownership verification are outside this release.
+The current version runs locally on Windows using XAMPP, PHP and MySQL/MariaDB. It includes accounts, reports, optional photos, search, private claims and recovery status. Communication and physical handover happen outside the website. Chat, notifications and automatic matching are future options.
 
 ## 2 Software Process and Agile Methodology
 
-### Incremental development
-
-We used incremental development because accounts, reporting, and ownership decisions have different responsibilities and dependencies. We integrated a working part before moving to the next dependent part.
+We used incremental development so later features could build on working earlier features. An increment adds usable behavior; it can contain several commits.
 
 | Increment | Added behavior | Repository evidence |
 |---|---|---|
-| 1 Accounts | Registration, login, logout, sessions, and account navigation | PR 3 |
-| 2 Reports and search | Lost/found reports, photos, item details, search filters, and lost-item recovery | PRs 4 and 7 |
-| 3 Claims and returns | Private evidence, finder decisions, reservation, and confirmed return | PR 8 |
+| 1 Accounts | Registration, login, logout and sessions | PR 3 |
+| 2 Reports and search | Reports, photos, item details, filters and lost-item recovery | PRs 4 and 7 |
+| 3 Claims and returns | Private evidence, decisions, reservation and confirmed return | PR 8 |
 
-The foundation and shared layout were added in PRs 1 and 2. Storage setup, clearer diagnostics, integration checks, and setup documentation were added in PRs 9-11. The final review updates the design and report, adds repeatable claim checks, and removes outdated instructions.
+Accounts identify the author of a report and the student submitting a claim. Claims therefore depend on both accounts and reports. Earlier features remain available when the next increment is added. PRs 1 and 2 provided the foundation and layout; PRs 9-11 improved setup and integration checks.
 
-This approach let us check the account feature before reports relied on it. Claims were then connected to existing users and reports. Earlier features stayed available as later increments were added.
-
-### Team coordination and agile practices
-
-The team divided work by feature. Sajan's account work supported Surya's reporting pages and Shiva's claims pages. Dipesh managed the shared requirements, search, branch integration, and pull-request merges. The main responsibilities are listed on the cover.
-
-Coordination focused on feature dependencies and what was ready to merge. Requirements were first recorded as functional and non-functional requirements. This report also presents them as user stories so the connection to student needs is clear.
-
-We used small changes, feature branches, pull requests, and repeated checks. We did not maintain formal Scrum ceremonies, a recorded daily stand-up log, or a test-first development process. The process is best described as incremental development with practical team review.
+We divided the work by feature, as shown on the cover. Dipesh managed shared requirements and merges. Coordination focused on which features were ready and which depended on other work. We used branches, pull requests and relevant checks. User stories explain the needs behind the requirements. We did not use formal Scrum ceremonies or test-first development.
 
 ## 3 Requirements Engineering
 
 ### User requirements
 
-The requirements were discussed within the team and recorded in `docs/requirements.md`. Formal classmate interview notes were not collected. The following stories describe the intended student experience.
+We discussed requirements within the team and recorded them in `docs/requirements.md`. The stories below explain student needs. Formal classmate interviews were not recorded.
 
 | Story | Student need | Requirement |
 |---|---|---|
@@ -112,15 +100,11 @@ If the filesystem prevents photo cleanup, the service logs the failure for maint
 
 ## 4 System Modeling
 
-### System boundary and roles
+A visitor can browse and search. A signed-in student can create reports. A finder is the author of a found report; a claimant is a student asking for that item. These are roles of the same account type. The system includes the pages, PHP services, database and photo storage. Physical handover is outside its boundary.
 
-The application includes the PHP pages, service classes, session checks, database, and photo storage. Students interact through a browser. Physical handover and communication between students happen outside this version of the software.
+### Class diagram
 
-A visitor can browse and search. A signed-in student can post reports. A claimant submits evidence for a found item, while a finder owns the found report and decides its claims. Finder and claimant are roles of the same student account type.
-
-### UML class diagram
-
-The following conceptual classes describe the records stored in the three tables. Each report has one author. Each claim refers to one report and one claimant. A user can have zero or many reports and claims. The PHP implementation handles these records as arrays and IDs through service classes.
+The diagram describes the records stored in the three tables. Each report has one author. Each claim has one report and one claimant. One user can have many reports and claims. The PHP services handle these records as arrays and IDs rather than separate User or ItemReport objects.
 
 ```mermaid
 classDiagram
@@ -146,11 +130,11 @@ classDiagram
     ItemReport "1" -- "0..*" Claim : receives
 ```
 
-The stored links use `item_reports.user_id`, `claims.claimant_id`, and `claims.report_id`. The full schema includes descriptions, dates, password hashes, and optional photo paths. `docs/design.md` also contains a diagram of the actual PHP service classes.
+The full fields and foreign keys are in `database/schema.sql`. The actual PHP service classes are explained in Section 6 and `docs/design.md`.
 
-### UML sequence diagram
+### Sequence diagram
 
-For the main claim use case, a student recognises a found wallet and submits a detail that was not made public. This diagram shows a successful submission; failed validation is explained after it.
+This example follows a student submitting private evidence for a found wallet. Read the arrows from top to bottom.
 
 ```mermaid
 sequenceDiagram
@@ -171,143 +155,91 @@ sequenceDiagram
     Page-->>Student: Redirect to My claims
 ```
 
-The service rejects a claim on the student's own report, a report that is no longer open, a pending duplicate, or evidence outside the allowed length. Failed database operations roll back the claim transaction.
-
-The finder later reviews the private evidence and confirms approval. The chosen claim becomes approved, competing pending claims close, and the item becomes reserved. A separate confirmation after physical handover marks the report returned. Approval alone does not record a handover.
+Invalid evidence, the student's own report, a report that is no longer open or an existing pending claim causes rejection. Only the claimant and finder can read their shared evidence. Later, finder approval reserves the report and closes other pending claims. A separate handover confirmation marks the report returned.
 
 ## 5 Architectural Design
 
-### Logical view
+The system uses a client-server structure with separate page, service and storage responsibilities. This keeps rules easier to find and shared code easier to maintain.
 
-Accounts identify students. Reports describe belongings. Search exposes public report fields. Claims hold private evidence and decisions. Photo storage checks and serves images. The service classes separate these responsibilities so changes can be located without editing every page.
-
-### Process view
-
-The browser sends a request to Apache/PHP. A page checks input and permission, calls a service, and returns HTML or a redirect. PHP sessions keep the user signed in. Services access MySQL/MariaDB through PDO.
-
-Claim changes use database transactions. Each mutation locks the report before changing claim data, and conflicting requests check the latest state after waiting for that lock. Related approval changes are saved together. A failed report insert triggers an attempt to remove its newly uploaded photo.
-
-### Development view
-
-| Location | Responsibility |
+| View | Our system |
 |---|---|
-| Root PHP pages | Forms, results, and request handling |
-| `src/` | Account, report, search, claim, session, database, and photo classes |
-| `includes/` | Shared setup, validation helpers, layout, and navigation |
-| `assets/` | CSS and the optional browser photo preview |
-| `config/` and `database/` | Example configuration and initial schema |
-| `scripts/` and `docs/` | Setup/checking commands and project documentation |
+| Logical | Accounts identify students; reports describe items; search finds reports; claims record evidence and decisions. |
+| Process | The browser sends a request. PHP checks input and permission, calls a service, accesses the database and returns a page or redirect. |
+| Development | Root pages handle requests. `src/` contains services. `includes/` shares setup and layout. `assets/` contains styles and the photo preview. |
+| Physical | The browser, Apache/PHP and database run locally on a Windows XAMPP PC. Photos stay outside `htdocs`. |
 
-### Physical view
-
-The local XAMPP installation runs Apache/PHP and MySQL/MariaDB on a development PC. The browser can run on the same PC. The website is under `C:/xampp/htdocs/campus-lost-and-found`. Photos are stored outside `htdocs`, for example under `C:/xampp/campus-lost-found-storage/items`.
-
-Each teammate keeps a private configuration, local database, and photo folder. GitHub stores the source and history; it does not execute the PHP application.
-
-### Patterns and quality needs
-
-The system uses a client-server structure with separated page, service, and storage responsibilities. Pages combine presentation and request handling. Services contain application rules, and Database and PhotoStorage provide access to stored resources.
-
-Shared layout and helpers reduce repeated code. Server-side ownership checks protect private claims. Prepared statements, foreign keys, and transactional decisions support consistent records. External photo storage and generated filenames reduce upload risks. These decisions address the maintainability, privacy, and consistency requirements without introducing a large framework.
+Sessions remember the signed-in student. Prepared queries and escaped output handle user input. Ownership checks protect private actions. Claim transactions save related decisions together and lock the report before changing its claims, preventing conflicting approvals. Each teammate keeps their own private settings, database and photos. GitHub stores source and history; it does not run PHP.
 
 ## 6 Design Implementation and Reuse
 
-### Mapping the models to code
+### From design to code
 
-The conceptual records are stored in `users`, `item_reports`, and `claims`. The application does not create separate User or ItemReport objects. Its service classes return arrays for records and integer IDs for newly created records.
+The conceptual records are stored in `users`, `item_reports` and `claims`. PHP service classes contain the rules used by the pages.
 
-| PHP class | Main role and example methods |
+| PHP class | Responsibility |
 |---|---|
-| AuthService | Account rules through `register()`, `login()`, and `logout()` |
-| Session | Session startup and form-token generation/validation |
-| ReportService | `create()`, `findById()`, `listByUser()`, and `markResolved()` |
-| ReportSearch | Public queries through `search()` |
-| ClaimService | Claim submission, private lists, approval/rejection, and `markReturned()` |
-| PhotoStorage | Validates and stores images through `save()`, `path()`, and `delete()` |
-| Database | Supplies the PDO connection through `connect()` |
+| AuthService and Session | Registration, login, logout, session identity and form tokens |
+| ReportService | Creating reports, loading details and recording recovery |
+| ReportSearch | Public item-name search and filters |
+| ClaimService | Private claims, decisions and confirmed returns |
+| PhotoStorage and Database | Image validation/storage and the PDO database connection |
 
-Private service helpers keep validation and locking details inside their classes. For example, the claim service checks the finder and claim state after locking the records. The pages receive a result or a handled error rather than performing those decisions directly.
+Private helper methods keep repeated checks inside their service. Pages display results or handled errors. The class diagram in `docs/design.md` shows the code dependencies.
 
-### Reused software and licenses
+### Reuse and licenses
 
-We reused PHP sessions, PDO, password hashing, file inspection, and random filename generation. We used Apache and MariaDB through XAMPP instead of building server or database software. No third-party application framework, external API, downloaded font, or Composer package is bundled.
+We reused PHP sessions, PDO, password functions and image inspection instead of writing those low-level features ourselves. Apache serves the website and MariaDB stores the data. No external API or application framework is required.
 
-| Software | License or terms used in the audit |
+| Software | License record |
 |---|---|
-| PHP 8.4.27 | PHP License 3.01 notices, with separate Zend Engine and bundled-component notices; current PHP licensing also documents the BSD-3-Clause upgrade option |
-| MariaDB Server | GPL version 2 |
+| PHP | Check the installed release notices. The reviewed 8.4.27 package has PHP 3.01, Zend Engine and bundled-component notices. |
 | Apache HTTP Server | Apache License 2.0 |
-| XAMPP and phpMyAdmin | XAMPP compilation under GPL with separate component licenses; phpMyAdmin under GPL version 2 |
-| Git and Mermaid | Git under GPL version 2; Mermaid under MIT |
-| VS Code and GitHub | VS Code distribution under Microsoft terms; GitHub under its service terms |
+| MariaDB and Git | GPL version 2 |
+| XAMPP | GPL compilation; included products keep their own licenses |
+| Mermaid | MIT |
 
-The submission contains our application source and report, not the tools or their installers. We keep official license references in `docs/reuse-and-licenses.md`. If a future team redistributes a tool or copies a library into the application, it must preserve the notices and meet that version's license conditions. We have not assigned a new open-source license to the team's application code.
+The submission contains our source and documents, not copies of these tools or installers. We keep official links and version details in `docs/reuse-and-licenses.md`. If a later release bundles another library, its license conditions and notices must be checked. The team has not assigned an open-source reuse license to its own application.
 
-### Configuration management
+### Version control and integration
 
-Team members committed feature work on named branches, such as `feature/accounts`, `feature/search-and-filters`, `feature/item-reports`, and `feature/claims-and-returns`. Dipesh reviewed and integrated the work through pull requests. Merge commits retain the feature history.
+Members used feature branches such as `feature/accounts` and `feature/claims-and-returns`. Pull requests brought completed work into main, with Dipesh managing integration. For overlapping edits, compare the intended behavior, keep the required changes and rerun the relevant checks before merging.
 
-The GitHub history records a branch-placement mistake during report development. Two report files reached main before the feature was ready. PRs 5 and 6 preserved the work on the feature branch and coordinated the cleanup before the completed report feature was merged in PR 7. The original commits were retained.
-
-For overlapping edits, the team compares the intended behavior, keeps the required changes, and reruns the relevant checks before merging. The recorded branch-placement correction provides a concrete integration example; a separate formal conflict-resolution log was not kept.
-
-The repository tracks the configuration example and schema. Local `config.php`, real uploads, and private settings are ignored. Existing databases are kept when pulling updates; the initial schema is only for a fresh installation.
+During reporting work, two files reached main before the feature was ready. PRs 5 and 6 preserved the work on its branch and corrected the placement before PR 7 integrated the complete feature. The original history was retained. Local configuration and real uploads stay out of Git; the configuration example and initial schema are tracked.
 
 ## 7 Software Testing and Validation
 
-### Development testing
+### Local testing
 
-The project uses plain PHP checking scripts and module acceptance checklists. The final review ran the following checks with PHP 8.4.27 and MariaDB 11.8.9 in a separate Linux environment.
+The team uses Windows XAMPP. On 30 November 2026, Dipesh confirmed that all four members completed report creation, claim submission, approval and return. This is team-reported confirmation of the main workflow; individual logs and every invalid-input case were not recorded for each PC.
 
-| Check | Recorded result |
-|---|---|
-| PHP syntax | 34 tracked PHP files passed |
-| Search service | 21 checks passed |
-| Report and search integration | 29 checks passed |
-| Claims and returns | 28 checks passed |
-| HTTP requests and competing claim requests | 112 checks passed |
-| UML source | Mermaid diagram blocks parsed successfully |
+The checklists cover account actions, valid and invalid reports, photos, search, private evidence, permissions and status changes. For example, a finder can approve a claim, while another account must be rejected. Approval should reserve the item; only handover confirmation should mark it returned. Record actual outcomes after running the checks rather than treating a checklist as proof of success.
 
-The checks cover successful operations, invalid inputs, authorization, form tokens, escaped text, image uploads, private evidence, and allowed status changes. A failed database insert left no newly uploaded image. Competing approval requests produced one approved claim, one closed claim, and a reserved report. Competing duplicate submissions created only one claim.
+The repository also includes plain PHP scripts for search, report/search integration and claims. Run them from the VS Code terminal using XAMPP's PHP. They create temporary records and clean them up. They complement browser testing; they do not test every upload or page interaction. `docs/testing.md` gives the commands and a result-recording format.
 
-The committed search and report scripts roll back their temporary rows. The claims script needs its service transactions to finish, so it explicitly removes only its own temporary records afterward. All three are CLI-only. The additional HTTP/concurrency harness used real requests and separate PHP processes during review; it is not required to run the application.
+### Quality review
 
-On 30 November 2026, Dipesh confirmed that all four team members completed the full report, claim, approval, and return workflow on Windows XAMPP. This is team-reported validation. Individual logs and exact versions from all four PCs were not supplied. The earlier Windows setup output recorded MariaDB 10.4.32.
+We used feature branches, pull requests and relevant checks when integrating work. We did not use PHPUnit, Selenium, test-driven development or an automatic CI/CD pipeline. Reviewing a change includes checking its input validation, permissions and effect on existing features.
 
-### Quality management
-
-We used feature branches, pull requests, code review, and repeatable checks. We did not use PHPUnit, Selenium, a committed CI/CD pipeline, or a recorded test-first process. The project is therefore not presented as TDD or formal continuous integration.
-
-Source review checked prepared queries, output escaping, form-token checks, ownership checks, photo paths, and claim lock order. `docs/testing.md` explains how to repeat the committed checks, while `docs/verification-results.json` records the final review results and tested PHP file hashes.
-
-The results cover the tested cases. The fresh web checks used PHP's development server rather than Windows Apache. Sustained load, a formal accessibility audit, production hosting, and disaster recovery have not been tested. A wider release would need those checks.
+Additional ChatGPT-assisted review results are preserved separately in `docs/review-notes.md` and `docs/verification-results.json`. Those records are not tests personally run by the team on Windows. Production load, accessibility and backup recovery have not been formally tested.
 
 ## 8 Software Evolution and Maintenance
 
-### Refactoring completed
+### Refactoring
 
-The search page repeated the shared HTML-escaping function under the name `searchEscape()`. We changed it to load the shared bootstrap and call `escape()`. The HTML behavior stays the same, while future escaping changes have one place to maintain.
+Refactoring improves internal code without changing its external behavior. Search now uses the shared `escape()` helper instead of repeating the same function. Claim approval and rejection share their finder and state checks through `lockClaimContext()`. These changes reduce duplication while preserving the public operations.
 
-The approve and reject methods repeated the same finder, report-state, and pending-claim checks. We moved those checks into the existing private locked-claim helper. Public methods and report-first locking stay unchanged. Permission, status, and competing-request checks passed after the refactoring.
-
-### Future handoff and three-year plan
+### Three-year plan and handoff
 
 | Period | Planned work |
 |---|---|
-| Year 1 | Fix reported defects, use supported runtime versions, review permissions, agree data-retention rules, and establish matching database/photo backups |
-| Year 2 | Add pagination as records grow; consider agreed features such as notifications after updating requirements, privacy rules, and tests |
-| Year 3 | Review campus usage, validate any hosted deployment, update the documentation, and transfer the project to a new maintainer |
+| Year 1 | Fix defects, update supported software, review permissions and establish database/photo backups. |
+| Year 2 | Add pagination if needed; agree requirements and privacy rules before new features such as notifications. |
+| Year 3 | Review usage and hosting needs, update the guides and hand the project to a new maintainer. |
 
-These are proposed maintenance activities. Automatic backups, notifications, and retention rules are not implemented in the current version.
-
-A new team needs the source and Git history, setup guide, example configuration, schema and future migrations, requirements, design, module guides, test results, and license references. Existing data also needs a database backup and the matching photo folder. Credentials must be transferred privately.
-
-To restore an installation, restore the database into a separate environment, copy the matching image folder, update the private configuration, and run setup and workflow checks. The initial schema must not be imported over existing tables. Future schema changes should use documented migration scripts. `docs/maintenance.md` gives the handoff and restore steps.
+These are plans, not implemented features. A new team needs source history, setup instructions, the configuration example, schema and future migrations, requirements, design, module guides and test records. Existing data needs a database backup and matching photo folder. Credentials must be shared privately. `docs/maintenance.md` explains handoff and restore steps.
 
 ## References and development support
 
-The report follows the supplied *Software Engineering Project Documentation* template for Chapters 1-9. The repository's requirements, source, commit history, and pull requests provide the project evidence.
+This report follows the professor's Software Engineering Project Documentation template. Requirements, design and module guides are in `docs/`; commits and pull requests record the development work. Official software license links are listed in `docs/reuse-and-licenses.md`.
 
-Official license references include PHP licensing at https://www.php.net/license/, MariaDB Server at https://github.com/MariaDB/server, Apache licensing at https://httpd.apache.org/docs/2.4/license.html, and XAMPP licensing at https://www.apachefriends.org/about.html. The complete list is in `docs/reuse-and-licenses.md`.
-
-ChatGPT assisted with preparing and reviewing parts of the code, checking scripts, diagrams, and documentation. Team members committed their assigned feature work, and Dipesh managed integration. The team remains responsible for understanding and demonstrating the submitted system.
+ChatGPT assisted with parts of the code, checking scripts, diagrams and documentation. Team members committed their assigned feature work, and Dipesh managed integration. The team is responsible for understanding and demonstrating the submitted system.

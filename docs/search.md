@@ -23,19 +23,17 @@ The first version returns all matching rows for a small course-project database.
 
 ## Run the checks
 
-Keep MySQL running in XAMPP and use the existing config/config.php. No additional schema import is needed. From Git Bash in the project folder:
+Keep MySQL running in XAMPP and use the existing config/config.php. No additional schema import is needed. From the VS Code terminal in the project folder:
 
 ```bash
-/c/xampp/php/php.exe scripts/check-search.php
+C:/xampp/php/php.exe scripts/check-search.php
 ```
 
 The script creates a temporary test account and five reports inside an InnoDB transaction, runs the checks, and rolls back the inserted rows. It also rolls back if a check fails. Auto-increment counters may advance. It does not delete or modify existing records. The script runs only from the terminal, not localhost.
 
-## Verification
+## Browser checks
 
-Both PHP files passed linting. All 21 search checks passed on PHP 8.4.27 and MariaDB 11.8.9 with the repository schema and connection class. Checks covered empty searches, combined filters, status/type choices, substring matching, literal symbols, query-injection text, public fields, sorting, rejected inputs, and fixture cleanup.
-
-The search page also passed PHP linting and HTTP checks for successful loading, empty results, invalid filters, malformed query values, and escaped form text in the Linux test environment. See [testing.md](testing.md) for the latest automated checks and the team's Windows XAMPP confirmation.
+Try an item name, combine the type and status filters, and search for a name that has no matches. Check that opening a result shows the correct item and photo. Record your actual results using [testing.md](testing.md). The earlier assisted review is recorded separately in [review-notes.md](review-notes.md).
 
 ## Open in the browser
 

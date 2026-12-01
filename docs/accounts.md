@@ -36,11 +36,9 @@ Use Session::csrfToken() in hidden form fields and Session::validCsrf(postString
 
 `register()` returns the new integer user ID. `currentUserId()` returns an integer or null. `AuthService` uses static methods, and `Session` handles session startup and form tokens. The [design document](design.md) shows how these classes fit into the application.
 
-## Earlier verification
+## Testing
 
-Eight PHP files passed PHP linting. Thirty-two HTTP/database checks passed on PHP 8.4.27 and MariaDB 11.8.9, using the repository schema and Database.php. Checks included valid/invalid registration, case-insensitive duplicate emails, password hashing, wrong/correct login, session ID rotation, rejected CSRF tokens, POST-only logout, session invalidation, escaped form values, malformed inputs, stylesheet responses, and a handled database failure.
-
-These results came from a Linux PHP development server. The [current test record](testing.md) separates repeatable script checks from the team's Windows XAMPP results.
+Use the checklist below on Windows XAMPP. Record the cases you actually run in the format in [testing.md](testing.md). Earlier assisted review results are kept separately in [review-notes.md](review-notes.md).
 
 ## Local review checklist
 
@@ -55,4 +53,3 @@ These results came from a Linux PHP development server. The [current test record
 9. In phpMyAdmin, inspect the test user's password_hash. It must be a hash, not the password. Do not share credentials or screenshots containing them.
 10. Make the browser narrow. Check navigation wrapping, form labels, keyboard focus, and stylesheet loading.
 11. To check CSRF rejection, use browser developer tools to remove or change a form's hidden csrf_token, then submit. Expect HTTP 403 and no account or session change. Reload the form before continuing.
-

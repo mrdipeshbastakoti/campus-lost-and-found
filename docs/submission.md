@@ -8,7 +8,7 @@ The project submission uses the professor's eight-section Software Engineering P
 - The initial database schema and example configuration.
 - Setup, module, design, testing, reuse/license, and maintenance documents.
 - The final report as Markdown, PDF, and Word.
-- UML diagrams and the recorded verification results.
+- UML diagrams, the Windows testing guide and separate assisted review records.
 
 The package excludes Git internals, local configuration, test databases, real uploads, temporary session files, and tool installations. The application creates photo storage through `scripts/setup-storage.php` on each PC; empty folders do not need to be copied manually.
 

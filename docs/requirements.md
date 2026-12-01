@@ -57,7 +57,7 @@ Finder and claimant are roles of the same user account.
 | NFR-07 | The server validates the uploaded image's actual type and size and assigns a unique filename. | An oversized file or a non-image renamed .jpg is rejected. |
 | NFR-08 | Failed submissions leave no incomplete report or leftover uploaded file. | Invalid input or a database failure produces a clear error and cleans up any newly saved image. |
 
-The acceptance checks above define the expected behavior. Current automated results and the team's Windows XAMPP confirmation are recorded in [testing.md](testing.md).
+The acceptance checks above define the expected behavior. The team's Windows XAMPP confirmation and instructions for recording further results are in [testing.md](testing.md).
 
 ## 6. Report and claim rules
 
@@ -73,7 +73,7 @@ The acceptance checks above define the expected behavior. Current automated resu
 
 1. Accounts. Build registration, sign-in, and sign-out (FR-01).
 2. Reports with photos. Build posting, browsing, searching, and image display (FR-02, FR-03, FR-04, FR-10, FR-11).
-3. Claims and returns. Build private claims, decisions, and recovery (FR-05 through FR-09), then verify the complete workflow.
+3. Claims and returns. Build private claims, decisions, and return confirmation (FR-05 through FR-08), then verify the complete workflow. Lost-report recovery (FR-09) is part of the reporting increment.
 
 Every increment includes relevant validation and testing. Privacy and authorization must be implemented before real claims are used.
 

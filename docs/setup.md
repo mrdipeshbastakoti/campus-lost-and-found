@@ -20,7 +20,7 @@ php scripts/check-setup.php
 
 The storage command prints two PASS lines. The setup check then prints two PASS lines and a database server version. The setup check verifies connectivity, table access, and CLI storage permissions. Use the browser check below to verify Apache access.
 
-XAMPP may bundle MariaDB under its MySQL service label. Record the server version from the check. This schema uses common MySQL/MariaDB syntax; confirm a strict MySQL-server requirement with the professor if applicable.
+XAMPP may bundle MariaDB under its MySQL service label. Record the server version from the check. The application uses the MySQL-compatible database supplied with XAMPP.
 
 ## Photo storage setup
 
@@ -32,7 +32,7 @@ C:/xampp/php/php.exe scripts/setup-storage.php
 
 The command creates the configured storage folder and its `items` subfolder when missing. It preserves existing photos and configuration, writes a uniquely named temporary file to check CLI permissions, then removes that check file. You can run it again on an existing installation. It does not need a database connection or change any database records.
 
-Use an absolute path appropriate for the computer running PHP. Windows paths such as `C:/xampp/campus-lost-found-storage` belong in Windows configuration; Linux/macOS need their own absolute path. Keep storage outside the website directory as described above. The CLI-only script returns 404 when requested through a browser.
+Use an absolute path appropriate for the computer running PHP. The example `C:/xampp/campus-lost-found-storage` assumes XAMPP is installed on drive C; adjust it for your PC. Keep storage outside the website directory as described above. The CLI-only script returns 404 when requested through a browser.
 
 After it passes, run `php scripts/check-setup.php` and open http://localhost/campus-lost-and-found/scripts/checklocal.php. The browser check confirms Apache can access the folder too; Apache may run with different permissions from your terminal. Actual photo uploads still need the report-feature acceptance checks.
 
