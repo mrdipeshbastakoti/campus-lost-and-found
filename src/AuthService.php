@@ -44,7 +44,7 @@ final class AuthService
             return false;
         }
 
-        $statement = Database::connect()->prepare('SELECT user_id, password_hash FROM users WHERE email = ? LIMIT 1');
+        $statement = Database::connect()->prepare('SELECT user_id, name, password_hash FROM users WHERE email = ? LIMIT 1');
         $statement->execute([$email]);
         $user = $statement->fetch();
 
@@ -55,7 +55,7 @@ final class AuthService
         if (!session_regenerate_id(true)) {
             throw new RuntimeException('Could not refresh the session.');
         }
-        $_SESSION = ['user_id' => (int) $user['user_id']];
+        $_SESSION = ['user_id' => (int) $user['user_id'], 'name' => $user['name']];
         return true;
     }
 
